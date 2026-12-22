@@ -1,0 +1,62 @@
+% Title page in the style of the current IIS semester project reports
+\makeatletter
+\newcommand{\@printtitleadvisor}[1]{#1\par}
+\renewcommand{\maketitle}{%
+ \KOMAoption{twoside}{false}
+ \begin{titlepage}
+  \thispagestyle{empty}
+  \enlargethispage{2cm}
+  \centering
+  \fontfamily{lmss}\selectfont
+
+  \includegraphics[width=170.5bp]{eth_zurich_logo}\par
+
+  \vspace{3.2cm}
+  {\Large\bfseries\@reporttype\par}
+
+  \vspace{.15cm}
+  \rule{\linewidth}{.4pt}\par
+
+  \vspace{.9cm}
+  {\huge\bfseries\@title\par}
+
+  \vspace{.55cm}
+  {\Large\color{gray}Final Report\par}
+
+  \vspace{.635cm}
+  \rule{\linewidth}{.4pt}\par
+
+  \vspace{1.95cm}
+  {\Large\@author\par}
+
+  \vspace{.29cm}
+  {\Large\ttfamily\@email\par}
+
+  \vspace{1.165cm}
+  {\small
+   \textbf{Advisors}\par
+   \vspace{3pt}
+   \forlistloop{\@printtitleadvisor}{\@advisors}
+
+   \vspace{.3cm}
+   \textbf{Professor}\par
+   \vspace{3pt}
+   \@professor\par}
+
+  \vspace{1.01cm}
+  {\Large\@semester\par}
+
+  \vspace{.22cm}
+  {\Large\@date\par}
+
+  \vspace{.44cm}
+  ETH Z\"urich\par
+
+  \vspace{.25cm}
+  Department of Information Technology and Electrical Engineering\par
+ \end{titlepage}
+ \if@printlayout
+  \KOMAoption{twoside}{true}
+ \fi
+}
+\makeatother

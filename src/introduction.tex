@@ -1,0 +1,67 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation}
+\label{sec:motivation}
+
+Embedded devices are increasingly connected.
+Many of them are \gls{iot} devices built around small \glspl{mcu} and reachable over a network, which exposes their firmware to remote attackers.
+This firmware is predominantly written in C and C++, which leave memory management entirely to the programmer.
+Errors such as buffer overflows and use-after-free accesses are therefore common, and they remain the dominant root cause of exploitable vulnerabilities:
+around \SI{70}{\percent} of the vulnerabilities fixed by Microsoft and of the severe security bugs in Chromium are memory-safety issues~\cite{MSRC19,Chromium20}.
+On an \gls{mcu}, the consequences are particularly severe.
+All code typically shares a single address space without any isolation, so one memory-safety bug can compromise the entire device.
+
+\Gls{cheri}~\cite{Woodruff14} addresses this class of vulnerabilities in hardware.
+It replaces integer pointers with capabilities, which carry bounds and access permissions in addition to the address.
+The processor checks every memory access against these bounds and permissions.
+A one-bit validity tag per capability-sized memory word ensures that capabilities can only be derived from existing ones and can neither be forged nor corrupted by ordinary data writes.
+CHERIoT~\cite{Amar23,CheriotSpec} tailors \gls{cheri} to resource-constrained embedded devices.
+It extends the 32-bit RISC-V \gls{isa} with compact 64-bit capabilities and adds temporal safety:
+a revocation bitmap marks freed heap memory, and a load filter invalidates every capability that points to freed memory as soon as it is loaded into a register.
+Together, this provides complete spatial and temporal memory safety at \gls{mcu}-class cost.
+On top of it, the CHERIoT \gls{rtos}~\cite{CheriotRtos} isolates software into compartments that can only access the memory and functions they hold capabilities for.
+A compromised network stack, for example, cannot read the keys of a cryptography compartment, and faults remain contained in the compartment that caused them.
+
+Existing CHERIoT systems, such as those built around the open-source CHERIoT-Ibex core~\cite{CheriotIbex}, typically keep all memory on chip and store the tags in a dedicated \gls{sram} next to the data.
+This keeps tag handling simple, but it does not scale to larger memories.
+On-chip \gls{sram} is expensive in area, and every megabyte of capability-addressable memory requires another \SI{16}{\kibi\byte} of tag storage.
+Connected applications with network stacks and cryptography quickly exceed the memory that fits on a small chip.
+
+In this thesis, we investigate whether a CHERIoT-capable system fits on a small, open-source \gls{soc} when its memory hierarchy is designed for it.
+We replace the core of Croc~\cite{Croc} with CHERIoT-Ibex and design a memory system that keeps both data and capability tags in an off-chip HyperRAM, while small on-chip caches and an on-chip revocation bitmap preserve performance.
+The goal is a chip with a die area of at most \SI{5}{\milli\meter\squared} in IHP's \SI{130}{\nano\meter} technology that still runs CHERIoT software efficiently.
+
+\section{Project Goals}
+\label{sec:goals}
+
+The goal of this project is to investigate whether a Croc \gls{soc} with a die area of at most \SI{5}{\milli\meter\squared} is large enough to host a minimal CHERIoT-enabled system.
+
+The project targets the following main goals:
+\begin{itemize}
+  \item Replace the CVE2 core of Croc with CHERIoT-Ibex and run bare-metal CHERIoT programs in \acrshort{rtl} simulation.
+  \item Store the capability tags in memory and carry them across the \acrshort{obi} interconnect.
+  \item Ensure that bus managers without capability support, such as the debug module, cannot forge capabilities.
+  \item Store the revocation bitmap on chip.
+  \item Verify spatial and temporal memory safety with a software test suite.
+  \item Bring up the system on an \acrshort{fpga} with an external HyperRAM.
+  \item Implement the system in IHP's \SI{130}{\nano\meter} technology within a die area of \SI{5}{\milli\meter\squared}.
+  \item Evaluate the design in terms of performance, area, and timing.
+\end{itemize}
+
+\section{Contributions}
+\label{sec:contributions}
+
+The main contributions of this project are:
+\begin{itemize}
+  \item The integration of CHERIoT-Ibex into Croc in place of the CVE2 core.
+  \item Support for bare-metal CHERIoT programs and a port of the CHERIoT \acrshort{rtos}.
+  \item Tag transport across the \acrshort{obi} interconnect, tag clearing for bus managers without capability support, and an on-chip \acrshort{sram} for the revocation bitmap.
+  \item Two reference memory systems for benchmarking: one with the tags in on-chip \acrshort{sram}, and one with data and tags in an off-chip HyperRAM.
+  \item A read-only instruction cache with \SI{8}{\kibi\byte} in two ways, which replaces the internal instruction cache of Ibex and refills full \SI{64}{\byte} lines from the HyperRAM.
+  \item A write-back, write-allocate data cache with \SI{2}{\kibi\byte} in two ways, which keeps the capability tags and \acrshort{ecc} bits next to the data in on-chip \acrshort{sram}.
+  \item End-to-end \acrshort{ecc} protection: every 32-bit word is stored with a code over the data and its capability tag in the HyperRAM and in the caches; the core generates the code on stores and checks it on loads and instruction fetches.
+  \item A design space exploration of the cache configuration for performance and area.
+  \item An \acrshort{fpga} prototype on a Genesys~2 board that runs CHERIoT \acrshort{rtos} programs from HyperRAM.
+  \item A physical implementation in IHP's \SI{130}{\nano\meter} technology with a die area of \SI{4.95}{\milli\meter\squared}.
+\end{itemize}

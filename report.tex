@@ -1,0 +1,57 @@
+\documentclass[parskip]{iisreport}
+
+\title{Towards the Minimum Open-Source SoC\texorpdfstring{\\}{ }Capable of Supporting CHERIoT}
+
+\author{Pascal Fina}
+\email{pafina@ethz.ch}
+
+\semester{Autumn Semester 2026}
+\date{11 January, 2027}
+\reporttype{Semester Thesis}
+
+\professor{Prof.\ Dr.\ Luca Benini}
+\advisor{Philippe Sauter}
+\advisor{Dr.\ Thomas Benz}
+
+\input{src/titlepage}
+
+% Acronyms are defined in the preamble, so they can be used before the list of acronyms
+\input{acr/main.tex}
+\input{acr/latex_and_writing.tex} % TODO: Remove this line when you no longer need the writing guidelines.
+
+\begin{document}
+
+\frontmatter
+
+\input{src/abstract}
+\input{src/acknowledgments}
+\input{src/authorship}
+
+\tableofcontents
+
+\mainmatter
+
+\input{src/introduction}
+\input{src/background}
+\input{src/related_work}
+\input{src/implementation}
+\input{src/results}
+\input{src/conclusion}
+
+\appendix
+
+\input{src/appendices/specific_guidelines}  % TODO: Remove these two appendices when you no longer need
+\input{src/appendices/latex_guide}          % their guidelines.
+\input{src/appendices/task_description}
+
+\backmatter
+
+\listofacronyms
+
+\listoffigures
+\listoftables
+
+ % TODO: Remove the `latex_and_writing` bibliography when you no longer need that guide.
+\bibliography{./bib/main,./bib/latex_and_writing}
+
+\end{document}
