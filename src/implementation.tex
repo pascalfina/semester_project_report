@@ -1,8 +1,320 @@
-\chapter{Implementation}
+\chapter{Design and Implementation}
 \label{ch:implementation}
 
-This chapter explains your contributions, be it algorithms, architectures, libraries, hardware, or others.
-As usual, follow a top-down approach and break the chapter into meaningful sections.
-It may even be necessary to split the chapter into multiple chapters (e.g., to separate architecture from implementation in a hardware design).
+\section{System Overview}
+\label{sec:overview}
 
-Derive a structure for this chapter that is meaningful for your report and discuss it with your advisors.
+\Cref{fig:arch} shows the architecture of the CHERIoT-enabled Croc.
+The overall structure of Croc is unchanged.
+A core and the debug module access memory and peripherals through an \acrshort{obi} crossbar, a demultiplexer connects the peripherals, and the user domain can add its own managers and subordinates.
+Three parts differ from the original Croc.
+First, the CVE2 core in \texttt{core\_wrap} is replaced by CHERIoT-Ibex.
+Second, a revocation bitmap is added as a separate \acrshort{sram}, which the core reads through a dedicated port.
+Third, the two on-chip \acrshort{sram} banks are replaced by a memory system that keeps all program memory, including the capability tags, in an off-chip HyperRAM.
+It consists of an instruction cache, a data cache, an uncached adapter for program loading over \acrshort{jtag}, an initialization unit, a shared arbiter, and a HyperBus controller with two \acrshortpl{phy}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{cheriot_croc_arch}
+  \caption{Architecture of CHERIoT-Croc, based on the Croc block diagram~\cite{Croc}.
+    CVE2 is replaced by CHERIoT-Ibex, the revocation bitmap is added, and the \acrshort{sram} banks are replaced by the HyperRAM memory system.}
+  \label{fig:arch}
+\end{figure}
+
+\Cref{tab:memmap} lists the resulting memory map.
+Programs are linked to and started from the HyperRAM.
+The window of \SI{256}{\mebi\byte} is larger than the physical memory, so the same map covers different HyperRAM configurations.
+
+\begin{table}[htb]
+  \centering
+  \caption{Memory map of CHERIoT-Croc.}
+  \label{tab:memmap}
+  \begin{tabular}{lll}
+    \toprule
+    Region & Start address & End address \\
+    \midrule
+    Debug module & \texttt{0x0000\_0000} & \texttt{0x0004\_0000} \\
+    Boot \acrshort{rom} & \texttt{0x0200\_0000} & \texttt{0x0200\_4000} \\
+    \acrshort{clint} & \texttt{0x0204\_0000} & \texttt{0x0208\_0000} \\
+    SoC control registers & \texttt{0x0300\_0000} & \texttt{0x0300\_1000} \\
+    \acrshort{uart} & \texttt{0x0300\_2000} & \texttt{0x0300\_3000} \\
+    \acrshort{gpio} & \texttt{0x0300\_5000} & \texttt{0x0300\_6000} \\
+    Timer & \texttt{0x0300\_A000} & \texttt{0x0300\_B000} \\
+    HyperBus configuration & \texttt{0x0300\_C000} & \texttt{0x0300\_D000} \\
+    Revocation bitmap & \texttt{0x1002\_0000} & \texttt{0x1002\_0400} \\
+    User domain & \texttt{0x2000\_0000} & \texttt{0x8000\_0000} \\
+    HyperRAM & \texttt{0x8000\_0000} & \texttt{0x9000\_0000} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Core Integration}
+\label{sec:core}
+
+We replace CVE2 in \texttt{core\_wrap} with CHERIoT-Ibex~\cite{CheriotIbex}.
+\Cref{fig:core} shows the new core in the Croc domain together with the blocks we changed for it.
+Both cores derive from Ibex, so the instruction and data ports stay \acrshort{obi}-compatible and connect to the crossbar as before.
+The internal instruction cache of Ibex stays disabled, because the memory system provides its own (\cref{sec:caches}).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{core_integration}
+  \caption{Integration of CHERIoT-Ibex into the Croc domain.
+    Registers and boot \acrshort{rom} entries added in this work are highlighted in blue.}
+  \label{fig:core}
+\end{figure}
+
+On the right side, the figure shows the three memory ports of the core.
+All of them carry \acrshort{ecc} bits in the \acrshort{obi} field \texttt{ecc}, which protect each word on its way between the core and the memory (\cref{sec:ecc}).
+The data port additionally carries the capability tag in \texttt{cap\_tag} and marks capability accesses with \texttt{is\_cap\_access} (\cref{sec:tags}).
+The third port does not exist in CVE2.
+Through it, the load filter of the core reads the revocation bitmap directly instead of going through the crossbar (\cref{sec:revocation}).
+
+On the left side, the SoC control block drives the control inputs of the core.
+As in Croc, \texttt{FETCHEN} enables instruction fetch.
+The registers highlighted in blue are new.
+\texttt{CHERIOT\_ENABLE} drives \texttt{cheriot\_enable\_i} and switches the core into CHERIoT mode.
+After reset, the register is cleared and CHERIoT-Ibex behaves like an ordinary RV32 core, so integer programs and the existing Croc tests still run.
+The register is set-only, which means that software can set it, but only a reset clears it.
+A program that runs with capabilities therefore cannot switch back to plain integer pointers and bypass the checks.
+The three \texttt{EXCEPTION} registers let the trap handler of test programs report the cause, the faulting value, and the program counter of an exception.
+\texttt{HYPERRAM\_INIT} shows the state of the memory initialization (\cref{sec:init}).
+
+The boot \acrshort{rom} on the far right holds the trap entries.
+The existing RV32 trap entry saves the registers on the stack with integer stores.
+In CHERIoT mode, the registers hold capabilities, and an integer store only keeps their address, so the capabilities would be lost.
+We therefore add a CHERIoT trap entry that does not use the stack.
+It creates a capability for the trap handler of the program and jumps to it.
+Bare-metal programs enable CHERIoT in their start-up code.
+For the CHERIoT \acrshort{rtos}~\cite{CheriotRtos}, we add a board description for Croc and a hook that enables CHERIoT before the \acrshort{rtos} starts.
+
+\section{Capabilities in Memory}
+\label{sec:capmem}
+
+\subsection{Tag Storage and Transport}
+\label{sec:tags}
+
+A CHERIoT capability occupies two 32-bit words in an aligned \SI{8}{\byte} region.
+The lower word holds the address, and the upper word holds the bounds and the permissions.
+A one-bit tag marks whether the region holds a valid capability.
+CHERIoT-Ibex reads and writes a capability as two 32-bit accesses on its data port.
+\Cref{fig:tags} shows how the tags travel through the system.
+On a write, the core sends the tag in the \acrshort{obi} field \texttt{cap\_tag}, and a read returns the stored tag in the same field.
+We extend the load-store unit of Ibex with the output \texttt{is\_cap\_access}, which marks both accesses of a capability.
+The data cache needs this signal to recognize the two halves of one capability (\cref{sec:dcache}).
+On their way back to the load-store unit, all responses pass the load filter, which is described in \cref{sec:revocation}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{tag_transport}
+  \caption{Capability tags in the system.
+    The memory stores one tag per 32-bit word, and the load-store unit only accepts a capability if both words are tagged.
+    Yellow boxes mark where tags are forced to zero.}
+  \label{fig:tags}
+\end{figure}
+
+The memory keeps one tag per 32-bit word instead of one per \SI{8}{\byte}.
+A capability store writes its tag into both words.
+Every ordinary store sends tag zero and clears the tag of the word it writes, even if it changes only a single byte.
+When the core loads a capability, the two words arrive one after the other.
+The load-store unit stores the tag of the first word in a register and combines it with the tag of the second word with a logical AND.
+If one of the two words was overwritten, the capability is therefore invalid.
+With this rule, the memory treats every word in the same way and never needs to know whether a word belongs to a capability.
+
+Bus managers without capability support must not be able to create capabilities.
+The debug module and the iDMA know nothing about tags, so we force their write tags to zero.
+For the iDMA, we also compute the \acrshort{ecc} bits for the cleared tag.
+Both managers can still read tagged memory, but everything they write arrives without a tag.
+A capability that the iDMA copies is therefore no longer valid.
+Subordinates without tag storage, such as the peripherals and the revocation bitmap, always answer with tag zero and matching \acrshort{ecc} bits.
+
+\subsection{Revocation}
+\label{sec:revocation}
+
+Tags alone do not prevent use-after-free, because a program can keep a capability to a freed object and use it after the memory has been reused.
+CHERIoT therefore marks freed heap memory in a revocation bitmap with one bit per \SI{8}{\byte} of heap.
+When an object is freed, the allocator sets its bits.
+The memory then stays in quarantine until a revocation pass has removed all remaining capabilities to it.
+Only then does the allocator clear the bits and reuse the memory.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{revocation}
+  \caption{Load filter and revocation bitmap.
+    The load filter clears the tag of every loaded capability whose base lies in freed memory.
+    It reads the bitmap through a direct port, while the allocator writes it through the crossbar.}
+  \label{fig:revocation}
+\end{figure}
+
+\Cref{fig:revocation} shows how the core uses the bitmap.
+The load filter of CHERIoT-Ibex sits between the data port and the load-store unit, so every response of the data port passes through it.
+Ordinary data passes unchanged.
+For a tagged capability that points into the heap, the filter first decodes the base address of the capability from its two words.
+It subtracts the start address of the heap and divides the result by \SI{8}{\byte}.
+This gives the index of the bit that belongs to the first granule of the object.
+The upper part of the index selects a 32-bit word of the bitmap, which the filter reads through its own port, and the lower five bits select the bit within this word.
+If the bit is set, the object has been freed, and the filter clears the tag before the capability reaches the load-store unit.
+A capability to freed memory therefore becomes invalid as soon as it is loaded into a register, even though it is still stored in memory.
+Since the \acrshort{ecc} bits also cover the tag (\cref{sec:ecc}), we extend the filter to update the \acrshort{ecc} bits whenever it clears a tag.
+
+The heap lies in the HyperRAM, but the bitmap is read on every capability load from the heap, so we keep it on chip.
+It is a single \acrshort{sram} macro with 256 words of \SI{32}{\bit}.
+These \SI{1}{\kibi\byte} hold 8192 bits and therefore cover the \SI{64}{\kibi\byte} heap of the \acrshort{rtos}.
+The allocator writes the bitmap through the crossbar, and the load filter reads it through its direct port.
+Both share the single port of the macro, and accesses through the crossbar have priority.
+After reset, the bitmap clears all its words before it accepts the first access, so no memory starts out as revoked.
+
+\section{Memory Format and Integrity}
+\label{sec:memformat}
+
+\subsection{Record Format}
+\label{sec:record}
+
+All program memory, code as well as data, uses one common format in the HyperRAM and in the caches, shown in \cref{fig:record}.
+Every 32-bit word is extended to a 40-bit code word, which holds the 32 data bits, the capability tag of the word, and seven \acrshort{ecc} bits.
+Two code words form an \SI{80}{\bit} record, which holds the \SI{8}{\byte} of one capability.
+For a capability, the lower word holds the address and the upper word the metadata.
+For ordinary data and instructions, both words are simply payload.
+Every \SI{8}{\byte} of payload thus occupy \SI{10}{\byte} of memory, a storage overhead of \SI{25}{\percent}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{memory_record}
+  \caption{The \SI{80}{\bit} record for \SI{8}{\byte} of payload and its packing into the 32-bit words of the HyperBus.
+    The two records of five consecutive words share word 2.}
+  \label{fig:record}
+\end{figure}
+
+The records are stored back to back in the HyperRAM.
+The HyperBus interface transfers 32-bit words, so one record covers two and a half words, and two records fill exactly five words.
+As the lower part of \cref{fig:record} shows, one word therefore holds the end of one record and the start of the next.
+A cache line of \SI{64}{\byte} consists of eight records and is transferred as \SI{80}{\byte}, or 20 HyperBus words.
+Because the records are packed without gaps, every word of such a transfer is completely filled, and a whole cache line is read or written in a single burst.
+This layout therefore makes good use of the HyperBus bandwidth when cache lines are loaded.
+Apart from the tags and \acrshort{ecc} bits themselves, no bus cycles are spent on padding.
+Padding each record to three full words would avoid the shared word, but with \SI{96}{\bit} instead of \SI{80}{\bit} per record, it would cost \SI{20}{\percent} more memory and bus cycles for every cache line.
+The packing and unpacking is done by the memory arbiter (\cref{sec:arbiter}), so the caches only see complete records.
+
+\subsection{End-to-End Integrity}
+\label{sec:ecc}
+
+The \acrshort{ecc} bits protect every word on its whole way between the core and the HyperRAM.
+\Cref{fig:ecc} shows where they are generated, changed, and checked.
+We use the SECDED code that Ibex already provides for its memory interface, a 39/32 code that adds seven \acrshort{ecc} bits to a 32-bit word, and extend it by a column for the capability tag.
+The \acrshort{ecc} bits of a word are those of the original code over the data, XORed with the constant \texttt{0x43} if the tag is set.
+For tag zero, the code is therefore identical to the original one, and every device without tag storage can keep using it.
+Covering the tag is important for security.
+Without it, a single bit flip in a stored tag could turn ordinary data into a valid capability without being noticed.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{ecc_path}
+  \caption{Generation and checking of the \acrshort{ecc} bits.
+    Only the core encodes and checks the code.
+    The caches change the \acrshort{ecc} bits only where they change a word, and the HyperRAM stores the code words unchanged.}
+  \label{fig:ecc}
+\end{figure}
+
+The core generates the \acrshort{ecc} bits on every store and checks them on every load and instruction fetch.
+If it detects an error, it raises a major alert.
+The caches and the HyperRAM only store and forward the code words.
+They never decode or correct them, which keeps the caches simple.
+
+Two operations still have to change the \acrshort{ecc} bits on the way.
+The first is a partial store.
+A byte or halfword store changes only part of a word, so the data cache cannot simply store the \acrshort{ecc} bits it receives from the core.
+Instead, it merges the new bytes into the stored word and computes the new \acrshort{ecc} bits without decoding the old ones.
+Since the code is linear, the \acrshort{ecc} bits of the merged word can be computed from three terms as
+\begin{equation}
+  c\sb{\mathrm{merged}} = c\sb{\mathrm{old}} \oplus c\sb{\mathrm{store}} \oplus E(d\sb{\mathrm{discarded}}, t\sb{\mathrm{old}}),
+\end{equation}
+where $c\sb{\mathrm{old}}$ and $c\sb{\mathrm{store}}$ are the \acrshort{ecc} bits of the stored word and of the store, and $E(d\sb{\mathrm{discarded}}, t\sb{\mathrm{old}})$ is the code of all bytes that do not end up in the merged word, together with the old tag.
+If the stored word already contained an error, the error therefore stays visible in the merged word.
+Only if both the stored word and the store were faulty can the two errors cancel.
+
+The second operation is an instruction fetch.
+The instruction port of Ibex has no tag input, and its checker computes the code over the instruction alone.
+The instruction cache therefore removes the contribution of the stored tag from the \acrshort{ecc} bits and returns tag zero.
+An error in the stored word keeps its syndrome and is still detected by the core.
+Subordinates that do not store \acrshort{ecc} bits, such as the boot \acrshort{rom}, the peripherals, and the revocation bitmap, generate them for their response with tag zero.
+
+\section{Caches}
+\label{sec:caches}
+\label{sec:dcache}
+\label{sec:arbiter}
+
+Both caches serve the same HyperRAM address range.
+An address alone cannot tell an instruction fetch from a data access, so the crossbar selects the cache by its input port.
+Requests from the instruction port of the core are routed to the instruction cache, requests from the debug module to the \acrshort{jtag} adapter, and all others to the data cache.
+This remapping only changes the selected output after the address decoding and adds no pipeline stage.
+\Cref{tab:caches} summarizes the configuration of both caches, which results from the design space exploration in \cref{ch:results}.
+
+\begin{table}[htb]
+  \centering
+  \caption{Configuration of the instruction and data cache.}
+  \label{tab:caches}
+  \begin{tabular}{lll}
+    \toprule
+    & Instruction cache & Data cache \\
+    \midrule
+    Capacity & \SI{8}{\kibi\byte} & \SI{2}{\kibi\byte} \\
+    Ways & 2 & 2 \\
+    Sets & 64 & 16 \\
+    Line size & \SI{64}{\byte} & \SI{64}{\byte} \\
+    Write policy & read-only & write-back, write-allocate \\
+    Payload \acrshort{sram} & $1024\times64$ and $512\times32$ & $2\times(256\times48)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The instruction cache replaces the internal instruction cache of Ibex, which stays disabled.
+It is read-only and therefore needs neither dirty bits nor write-back.
+On a hit, it reads the requested word from the \acrshort{sram} and answers two cycles after accepting the request.
+On a miss, it requests the complete line, writes the incoming records into the selected way, installs the address tag and replays the request.
+Both caches prefer an invalid way and otherwise replace the ways of a set in round-robin order.
+
+The data cache uses write-back with write-allocate.
+A store miss first refills the line and then completes the store as a hit.
+A capability store arrives as two 32-bit transfers, which the cache collects into one record before it writes the \acrshort{sram}.
+When a dirty line is evicted, a small \acrshort{fifo} buffers the records read from the \acrshort{sram} while they are written back.
+The address tags and the valid and dirty bits of both caches are stored in flip-flops.
+To save area, these registers are clock-gated per set and only receive a clock when their set changes.
+
+Both caches use \acrshort{sram} macros for their payload, and the record width of \SI{80}{\bit} is mapped onto the available macro widths.
+A shared arbiter connects the data cache, the instruction cache, the \acrshort{jtag} adapter and the initialization unit to the HyperBus controller.
+It grants one port at a time in round-robin order and keeps it for a complete line transfer.
+It translates the logical addresses of the caches into the physical addresses of the packed records and issues one burst per cache line.
+
+\section{Initialization and Program Loading}
+\label{sec:init}
+
+After power-up, the content of the HyperRAM is undefined.
+Random tag bits would form valid capabilities, and random \acrshort{ecc} bits would raise integrity errors on the first read of uninitialized memory.
+An initialization unit therefore writes zero records with valid \acrshort{ecc} bits and cleared tags to the first \SI{4}{\mebi\byte} of the HyperRAM after reset.
+It writes in bursts of \SI{1}{\kibi\byte} through its own port of the arbiter and reports its progress in the SoC control registers.
+
+Programs are loaded over \acrshort{jtag} through the system bus of the debug module.
+With a write-back data cache, the loaded code could remain in dirty data cache lines, while the instruction cache refills from the HyperRAM and fetches stale instructions.
+The \acrshort{jtag} adapter therefore gives the debug module an uncached path to the HyperRAM.
+It converts 32-bit \acrshort{obi} accesses into records with \acrshort{ecc} bits and tag zero, collects partial writes into complete records, and acknowledges writes before they reach the memory.
+A final read acts as a barrier that ensures that all writes have completed before the core starts.
+
+\section{HyperBus Interface}
+\label{sec:hyperbus}
+
+The HyperRAM is connected through the synchronous HyperBus controller of the PULP platform with two \acrshortpl{phy}.
+Each \acrshort{phy} drives an \SI{8}{\bit} \acrshort{ddr} interface, so both together transfer \SI{4}{\byte} per clock cycle, one complete \SI{32}{\bit} HyperBus word.
+During the integration, refills turned out to take twice as long as write-backs.
+The read adapter of the controller spent one idle cycle after every word, even though two \acrshortpl{phy} deliver a complete word per cycle.
+A fix that emits the next word directly when it is already complete reduced the cycle count of a cache benchmark by \SI{18}{\percent} in the median over all cache configurations.
+The controller generates the HyperBus clock with a delay line that shifts it by a quarter period relative to the data, and a second delay line shifts the received read strobe into the middle of the data window.
+
+\section{FPGA Prototype}
+\label{sec:fpga}
+
+The system was brought up on a Genesys~2 board with a Kintex-7 \acrshort{fpga} and an \acrshort{fmc} board of the PULP platform with four HyperRAM devices, connected as two channels with two chip selects each.
+It runs at \SI{20}{\mega\hertz}.
+The devices on this board require an initial latency of 7 clock cycles instead of the 6 used in simulation.
+To keep the chip select active for less than the maximum of about \SI{4}{\micro\second}, the initialization bursts are reduced to \SI{128}{\byte} on the \acrshort{fpga}.
+Programs are loaded over \acrshort{jtag} with OpenOCD through the \acrshort{jtag} adapter and communicate over the \acrshort{uart}.
+The cache benchmark produces the same checksum as in simulation and needs \SI{4.2}{\percent} more cycles, most likely because of the higher HyperRAM latency.

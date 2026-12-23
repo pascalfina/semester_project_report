@@ -1,6 +1,18 @@
 \chapter{Results}
 \label{ch:results}
 
+% Moved from the Design and Implementation chapter, to be used in the methodology section:
+% \section{Reference Memory Systems}
+% \label{sec:reference}
+%
+% To quantify the cost of moving memory off chip, two reference memory systems were built before the final design.
+% The first keeps the two \SI{64}{\kibi\byte} \acrshort{sram} banks of Croc and adds a tag memory with one tag bit per 32-bit word, which is \SI{4}{\kibi\byte} of tag state in total.
+% It answers every access after one cycle and serves as the best case for performance.
+% The second replaces the \acrshort{sram} banks with an uncached HyperRAM that stores both data and tags.
+% Every access then pays the full HyperBus latency, which makes it the worst case.
+% The final system with caches lies between these two and is compared against both in \cref{ch:results}.
+
+
 In this chapter, you want to show that your implementation meets the objectives.
 Start by briefly describing the type of results you have collected and how these results relate to the objectives.
 

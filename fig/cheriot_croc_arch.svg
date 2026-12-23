@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810">
+<defs>
+<marker id="e0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="s0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#000000"/></marker>
+<marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+<marker id="s1" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#555555"/></marker>
+<marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#8B1D6B"/></marker>
+<marker id="s2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#8B1D6B"/></marker>
+</defs>
+<rect x="0" y="0" width="1080" height="810" fill="#F4F4F4" stroke="none"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="6" y="12.2">board</tspan></text>
+<rect x="60" y="60" width="960" height="640" fill="#E8E8E8" stroke="none"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="66" y="72.2">croc_soc</tspan></text>
+<rect x="80" y="90" width="760" height="590" fill="#CCCCCC" stroke="none"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="86" y="102.2">croc_domain</tspan></text>
+<rect x="860" y="90" width="140" height="590" fill="#CCCCCC" stroke="none"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="866" y="102.2">user_domain</tspan></text>
+<rect x="340" y="105" width="120" height="42" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="400" y="126">JTAG</tspan></text>
+<rect x="340" y="170" width="120" height="42" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="400" y="191">Debug</tspan></text>
+<rect x="560" y="105" width="180" height="118" fill="#D99694" stroke="none"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="566" y="116.6">core_wrap</tspan></text>
+<rect x="575" y="132" width="150" height="76" fill="#A93226" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="650" y="159.8">CHERIoT-Ibex</tspan><tspan x="650" y="180.2">(incl. TRVK)</tspan></text>
+<rect x="755" y="145" width="75" height="75" fill="#1F6FB4" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="792.5" y="174.1">Revoc.</tspan><tspan x="792.5" y="190.9">Bitmap</tspan></text>
+<rect x="320" y="250" width="510" height="44" fill="#1F8A3B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="575" y="272">OBI Crossbar</tspan></text>
+<polygon points="245,235 293,268 293,532 245,565" fill="#1F8A3B" stroke="none"/>
+<text transform="translate(269,400) rotate(-90)" fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="0" dy="-0">OBI Demux</tspan></text>
+<rect x="110" y="262" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="280">Bootrom</tspan></text>
+<rect x="110" y="308" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="326">CLINT</tspan></text>
+<rect x="110" y="354" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="372">SoC Regs</tspan></text>
+<rect x="110" y="400" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="418">UART</tspan></text>
+<rect x="110" y="446" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="464">GPIO</tspan></text>
+<rect x="110" y="492" width="120" height="36" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="170" y="510">Timer</tspan></text>
+<rect x="320" y="480" width="100" height="50" fill="#A656A6" stroke="#555555" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="370" y="505">iDMA</tspan></text>
+<rect x="450" y="315" width="380" height="300" fill="#5B9BD5" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="604">HyperRAM Memory System</tspan></text>
+<rect x="465" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="505" y="361">I-Cache</tspan></text>
+<rect x="555" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="595" y="361">D-Cache</tspan></text>
+<rect x="645" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="685" y="352.6">JTAG</tspan><tspan x="685" y="369.4">Adapter</tspan></text>
+<rect x="735" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="775" y="352.6">HyperRAM</tspan><tspan x="775" y="369.4">Init</tspan></text>
+<rect x="465" y="430" width="350" height="40" fill="#1F8A3B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="450">Cache Memory Arbiter</tspan></text>
+<rect x="465" y="505" width="350" height="50" fill="#8B1D6B" stroke="none"/>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="530">HyperBus Controller (2 PHYs)</tspan></text>
+<rect x="540" y="735" width="200" height="50" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="760">HyperRAM</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="418" y="29">jtag*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="26" y="405">uart*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="26" y="451">gpio*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="656" y="706">hyper*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="891" y="250">mgr_obi*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="891" y="294">sbr_obi*</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="868" y="135">irqs</tspan></text>
+<polyline points="245,280 232,280" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="245,326 232,326" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="245,372 232,372" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="245,418 232,418" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="245,464 232,464" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="245,510 232,510" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="400,30 400,105" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)" marker-start="url(#s2)"/>
+<polyline points="40,418 110,418" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)" marker-start="url(#s2)"/>
+<polyline points="40,464 110,464" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)" marker-start="url(#s2)"/>
+<polyline points="640,555 640,735" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)" marker-start="url(#s2)"/>
+<polyline points="400,147 400,170" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="400,212 400,250" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="269,250 269,191 340,191" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="625,208 625,250" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="675,208 675,250" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="725,182 755,182" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)" marker-start="url(#s0)"/>
+<polyline points="792,250 792,220" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="880,265 830,265" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="830,282 880,282" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="858,135 740,135" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="320,272 293,272" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="505,294 505,335" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="595,294 595,335" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="685,294 685,335" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="505,387 505,430" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="595,387 595,430" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="685,387 685,430" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="775,387 775,430" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="640,470 640,505" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#e0)"/>
+<polyline points="350,480 350,294" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#e1)"/>
+<polyline points="390,480 390,294" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#e1)"/>
+<polyline points="269,565 269,590 370,590 370,530" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#e1)"/>
+</svg>

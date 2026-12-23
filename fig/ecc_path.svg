@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="380" viewBox="0 0 1040 380">
+<defs>
+<marker id="e0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="s0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#000000"/></marker>
+</defs>
+<rect x="20" y="20" width="340" height="340" fill="#F8CECC" stroke="#B85450" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" dominant-baseline="central"><tspan x="26" y="33.4">CHERIoT-Ibex</tspan></text>
+<rect x="40" y="60" width="140" height="50" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="110" y="75.4">SECDED</tspan><tspan x="110" y="94.6">encode</tspan></text>
+<circle cx="245" cy="85" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<path d="M230,85 H260 M245,70 V100" stroke="#000000" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="245" y="119">0x43 if tag</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="374" y="72">store</tspan></text>
+<rect x="40" y="140" width="140" height="50" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="110" y="155.4">SECDED</tspan><tspan x="110" y="174.6">check</tspan></text>
+<circle cx="245" cy="165" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<path d="M230,165 H260 M245,150 V180" stroke="#000000" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="245" y="199">0x43 if tag</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="374" y="152">load</tspan></text>
+<rect x="40" y="275" width="140" height="50" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="110" y="290.4">SECDED</tspan><tspan x="110" y="309.6">check</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="374" y="287">fetch</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="124" y="234">alert</tspan></text>
+<rect x="430" y="20" width="260" height="200" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="560" y="32.8">Data Cache</tspan></text>
+<rect x="450" y="60" width="220" height="50" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="560" y="76">merge ecc for</tspan><tspan x="560" y="94">partial stores (2.1)</tspan></text>
+<rect x="450" y="140" width="220" height="50" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="560" y="165">SRAM: 40-bit words</tspan></text>
+<rect x="430" y="245" width="260" height="115" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="560" y="257.8">Instruction Cache</tspan></text>
+<circle cx="560" cy="300" r="15" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<path d="M545,300 H575 M560,285 V315" stroke="#000000" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="560" y="334">0x43 if tag</tspan></text>
+<rect x="760" y="20" width="260" height="340" fill="#F5F5F5" stroke="#666666" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="890" y="32.8">HyperRAM</tspan></text>
+<rect x="780" y="70" width="130" height="36" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="845" y="88">data</tspan></text>
+<rect x="910" y="70" width="36" height="36" fill="#FFF2CC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="928" y="88">tag</tspan></text>
+<rect x="946" y="70" width="54" height="36" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="973" y="88">ecc</tspan></text>
+<rect x="780" y="114" width="130" height="36" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="845" y="132">data</tspan></text>
+<rect x="910" y="114" width="36" height="36" fill="#FFF2CC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="928" y="132">tag</tspan></text>
+<rect x="946" y="114" width="54" height="36" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="973" y="132">ecc</tspan></text>
+<rect x="780" y="158" width="130" height="36" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="845" y="176">data</tspan></text>
+<rect x="910" y="158" width="36" height="36" fill="#FFF2CC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="928" y="176">tag</tspan></text>
+<rect x="946" y="158" width="54" height="36" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="973" y="176">ecc</tspan></text>
+<rect x="780" y="202" width="130" height="36" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="845" y="220">data</tspan></text>
+<rect x="910" y="202" width="36" height="36" fill="#FFF2CC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="928" y="220">tag</tspan></text>
+<rect x="946" y="202" width="54" height="36" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="973" y="220">ecc</tspan></text>
+<rect x="780" y="246" width="130" height="36" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="845" y="264">data</tspan></text>
+<rect x="910" y="246" width="36" height="36" fill="#FFF2CC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="928" y="264">tag</tspan></text>
+<rect x="946" y="246" width="54" height="36" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="973" y="264">ecc</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="890" y="313">40-bit code words,</tspan><tspan x="890" y="331">stored unchanged</tspan></text>
+<polyline points="245,110 245,100" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="180,85 230,85" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="260,85 450,85" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="245,190 245,180" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="450,165 260,165" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="230,165 180,165" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="110,190 110,228" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="110,275 110,240" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="560,110 560,140" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="690,165 760,165" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)" marker-start="url(#s0)"/>
+<polyline points="560,325 560,315" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="760,300 575,300" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+<polyline points="545,300 180,300" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)"/>
+</svg>

@@ -7,8 +7,8 @@
 Embedded devices are increasingly connected.
 Many of them are \gls{iot} devices built around small \glspl{mcu} and reachable over a network, which exposes their firmware to remote attackers.
 This firmware is predominantly written in C and C++, which leave memory management entirely to the programmer.
-Errors such as buffer overflows and use-after-free accesses are therefore common, and they remain the dominant root cause of exploitable vulnerabilities:
-around \SI{70}{\percent} of the vulnerabilities fixed by Microsoft and of the severe security bugs in Chromium are memory-safety issues~\cite{MSRC19,Chromium20}.
+Errors such as buffer overflows and use-after-free accesses are therefore common, and they remain the dominant root cause of exploitable vulnerabilities.
+Around \SI{70}{\percent} of the vulnerabilities fixed by Microsoft and of the severe security bugs in Chromium are memory-safety issues~\cite{MSRC19,Chromium20}.
 On an \gls{mcu}, the consequences are particularly severe.
 All code typically shares a single address space without any isolation, so one memory-safety bug can compromise the entire device.
 
@@ -17,8 +17,8 @@ It replaces integer pointers with capabilities, which carry bounds and access pe
 The processor checks every memory access against these bounds and permissions.
 A one-bit validity tag per capability-sized memory word ensures that capabilities can only be derived from existing ones and can neither be forged nor corrupted by ordinary data writes.
 CHERIoT~\cite{Amar23,CheriotSpec} tailors \gls{cheri} to resource-constrained embedded devices.
-It extends the 32-bit RISC-V \gls{isa} with compact 64-bit capabilities and adds temporal safety:
-a revocation bitmap marks freed heap memory, and a load filter invalidates every capability that points to freed memory as soon as it is loaded into a register.
+It extends the 32-bit RISC-V \gls{isa} with compact 64-bit capabilities and adds temporal safety.
+A revocation bitmap marks freed heap memory, and a load filter invalidates every capability that points to freed memory as soon as it is loaded into a register.
 Together, this provides complete spatial and temporal memory safety at \gls{mcu}-class cost.
 On top of it, the CHERIoT \gls{rtos}~\cite{CheriotRtos} isolates software into compartments that can only access the memory and functions they hold capabilities for.
 A compromised network stack, for example, cannot read the keys of a cryptography compartment, and faults remain contained in the compartment that caused them.
@@ -57,10 +57,10 @@ The main contributions of this project are:
   \item The integration of CHERIoT-Ibex into Croc in place of the CVE2 core.
   \item Support for bare-metal CHERIoT programs and a port of the CHERIoT \acrshort{rtos}.
   \item Tag transport across the \acrshort{obi} interconnect, tag clearing for bus managers without capability support, and an on-chip \acrshort{sram} for the revocation bitmap.
-  \item Two reference memory systems for benchmarking: one with the tags in on-chip \acrshort{sram}, and one with data and tags in an off-chip HyperRAM.
+  \item Two reference memory systems for benchmarking, one with the tags in on-chip \acrshort{sram} and one with data and tags in an off-chip HyperRAM.
   \item A read-only instruction cache with \SI{8}{\kibi\byte} in two ways, which replaces the internal instruction cache of Ibex and refills full \SI{64}{\byte} lines from the HyperRAM.
   \item A write-back, write-allocate data cache with \SI{2}{\kibi\byte} in two ways, which keeps the capability tags and \acrshort{ecc} bits next to the data in on-chip \acrshort{sram}.
-  \item End-to-end \acrshort{ecc} protection: every 32-bit word is stored with a code over the data and its capability tag in the HyperRAM and in the caches; the core generates the code on stores and checks it on loads and instruction fetches.
+  \item End-to-end \acrshort{ecc} protection, where every 32-bit word is stored with a code over the data and its capability tag in the HyperRAM and in the caches, and the core generates the code on stores and checks it on loads and instruction fetches.
   \item A design space exploration of the cache configuration for performance and area.
   \item An \acrshort{fpga} prototype on a Genesys~2 board that runs CHERIoT \acrshort{rtos} programs from HyperRAM.
   \item A physical implementation in IHP's \SI{130}{\nano\meter} technology with a die area of \SI{4.95}{\milli\meter\squared}.
