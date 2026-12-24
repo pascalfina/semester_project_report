@@ -16,8 +16,7 @@ It consists of an instruction cache, a data cache, an uncached adapter for progr
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{cheriot_croc_arch}
-  \caption{Architecture of CHERIoT-Croc, based on the Croc block diagram~\cite{Croc}.
-    CVE2 is replaced by CHERIoT-Ibex, the revocation bitmap is added, and the \acrshort{sram} banks are replaced by the HyperRAM memory system.}
+  \caption{Architecture of CHERIoT-Croc, based on the Croc block diagram~\cite{Croc}.}
   \label{fig:arch}
 \end{figure}
 
@@ -25,7 +24,7 @@ It consists of an instruction cache, a data cache, an uncached adapter for progr
 Programs are linked to and started from the HyperRAM.
 The window of \SI{256}{\mebi\byte} is larger than the physical memory, so the same map covers different HyperRAM configurations.
 
-\begin{table}[htb]
+\begin{table}[!hb]
   \centering
   \caption{Memory map of CHERIoT-Croc.}
   \label{tab:memmap}
@@ -59,8 +58,7 @@ The internal instruction cache of Ibex stays disabled, because the memory system
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{core_integration}
-  \caption{Integration of CHERIoT-Ibex into the Croc domain.
-    Registers and boot \acrshort{rom} entries added in this work are highlighted in blue.}
+  \caption{Integration of CHERIoT-Ibex, with new registers and boot \acrshort{rom} entries in blue.}
   \label{fig:core}
 \end{figure}
 
@@ -107,9 +105,7 @@ On their way back to the load-store unit, all responses pass the load filter, wh
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{tag_transport}
-  \caption{Capability tags in the system.
-    The memory stores one tag per 32-bit word, and the load-store unit only accepts a capability if both words are tagged.
-    Yellow boxes mark where tags are forced to zero.}
+  \caption{Capability tags in the system, with the points that force tags to zero in yellow.}
   \label{fig:tags}
 \end{figure}
 
@@ -140,9 +136,7 @@ Only then does the allocator clear the bits and reuse the memory.
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{revocation}
-  \caption{Load filter and revocation bitmap.
-    The load filter clears the tag of every loaded capability whose base lies in freed memory.
-    It reads the bitmap through a direct port, while the allocator writes it through the crossbar.}
+  \caption{Load filter and revocation bitmap.}
   \label{fig:revocation}
 \end{figure}
 
@@ -180,8 +174,7 @@ Every \SI{8}{\byte} of payload thus occupy \SI{10}{\byte} of memory, a storage o
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{memory_record}
-  \caption{The \SI{80}{\bit} record for \SI{8}{\byte} of payload and its packing into the 32-bit words of the HyperBus.
-    The two records of five consecutive words share word 2.}
+  \caption{Format of an \SI{80}{\bit} record and its packing into 32-bit HyperBus words.}
   \label{fig:record}
 \end{figure}
 
@@ -209,9 +202,7 @@ Without it, a single bit flip in a stored tag could turn ordinary data into a va
 \begin{figure}[htb]
   \centering
   \includegraphics[width=\linewidth]{ecc_path}
-  \caption{Generation and checking of the \acrshort{ecc} bits.
-    Only the core encodes and checks the code.
-    The caches change the \acrshort{ecc} bits only where they change a word, and the HyperRAM stores the code words unchanged.}
+  \caption{Generation and checking of the \acrshort{ecc} bits.}
   \label{fig:ecc}
 \end{figure}
 
@@ -220,34 +211,95 @@ If it detects an error, it raises a major alert.
 The caches and the HyperRAM only store and forward the code words.
 They never decode or correct them, which keeps the caches simple.
 
-Two operations still have to change the \acrshort{ecc} bits on the way.
-The first is a partial store.
+Only one operation has to change the \acrshort{ecc} bits on the way, which is a partial store.
 A byte or halfword store changes only part of a word, so the data cache cannot simply store the \acrshort{ecc} bits it receives from the core.
 Instead, it merges the new bytes into the stored word and computes the new \acrshort{ecc} bits without decoding the old ones.
 Since the code is linear, the \acrshort{ecc} bits of the merged word can be computed from three terms as
 \begin{equation}
+  \label{eq:merge}
   c\sb{\mathrm{merged}} = c\sb{\mathrm{old}} \oplus c\sb{\mathrm{store}} \oplus E(d\sb{\mathrm{discarded}}, t\sb{\mathrm{old}}),
 \end{equation}
 where $c\sb{\mathrm{old}}$ and $c\sb{\mathrm{store}}$ are the \acrshort{ecc} bits of the stored word and of the store, and $E(d\sb{\mathrm{discarded}}, t\sb{\mathrm{old}})$ is the code of all bytes that do not end up in the merged word, together with the old tag.
 If the stored word already contained an error, the error therefore stays visible in the merged word.
 Only if both the stored word and the store were faulty can the two errors cancel.
 
-The second operation is an instruction fetch.
-The instruction port of Ibex has no tag input, and its checker computes the code over the instruction alone.
-The instruction cache therefore removes the contribution of the stored tag from the \acrshort{ecc} bits and returns tag zero.
-An error in the stored word keeps its syndrome and is still detected by the core.
 Subordinates that do not store \acrshort{ecc} bits, such as the boot \acrshort{rom}, the peripherals, and the revocation bitmap, generate them for their response with tag zero.
 
 \section{Caches}
 \label{sec:caches}
-\label{sec:dcache}
-\label{sec:arbiter}
 
-Both caches serve the same HyperRAM address range.
-An address alone cannot tell an instruction fetch from a data access, so the crossbar selects the cache by its input port.
-Requests from the instruction port of the core are routed to the instruction cache, requests from the debug module to the \acrshort{jtag} adapter, and all others to the data cache.
-This remapping only changes the selected output after the address decoding and adds no pipeline stage.
-\Cref{tab:caches} summarizes the configuration of both caches, which results from the design space exploration in \cref{ch:results}.
+Every access to the HyperRAM takes several tens of clock cycles, so the core cannot run efficiently from it directly.
+We therefore place an instruction cache and a data cache in front of it.
+Code and data share the same address range in the HyperRAM, and the same word can be fetched as an instruction by one access and read as data by another.
+The address of a request therefore does not tell which cache is responsible.
+Instead, the decision is based on who sends the request.
+CHERIoT-Ibex has two separate ports, an instruction port for fetches and a data port for loads and stores, and each of them is connected to its own input of the crossbar.
+\Cref{tab:remap} lists all inputs of the crossbar and the target of their HyperRAM requests.
+
+\begin{table}[htb]
+  \centering
+  \caption{Inputs of the crossbar and the target of their HyperRAM requests.}
+  \label{tab:remap}
+  \begin{tabular}{lll}
+    \toprule
+    Input & Manager & HyperRAM requests go to \\
+    \midrule
+    0 & User domain & Data cache \\
+    1 & Debug module & \acrshort{jtag} adapter \\
+    2 & CHERIoT-Ibex data port & Data cache \\
+    3 & CHERIoT-Ibex instruction port & Instruction cache \\
+    4, 5 & iDMA & Data cache \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Normally, the crossbar selects the target of a request from its address alone.
+For the HyperRAM range, we extend this decision by the input from which the request arrives.
+A HyperRAM request from the instruction port goes to the instruction cache, and a HyperRAM request from the debug module goes to the \acrshort{jtag} adapter (\cref{sec:init}).
+HyperRAM requests from all other inputs go to the data cache, which therefore serves every load and store of the core, the iDMA, and the user domain.
+Requests to other targets, such as the peripherals or the boot \acrshort{rom}, are not affected.
+The extension only changes which output of the crossbar receives the request, so it adds no pipeline stage, and the responses return over the same path as before.
+
+\subsection{Organization}
+\label{sec:cacheorg}
+
+Both caches are two-way set-associative with lines of \SI{64}{\byte} and share the same organization, which \cref{fig:cacheorg} shows for the data cache.
+The number of ways is fixed at two in both caches.
+The number of sets and the line size are parameters, which we varied in the design space exploration in \cref{ch:results} to find the configurations in \cref{tab:caches}.
+The address of a request is split into the address tag, the set index, the index of the record within the line, the word within the record, and the byte.
+A line holds eight records in the format of \cref{sec:record}, so the caches keep the capability tags and \acrshort{ecc} bits together with the data.
+The lines of both ways are stored in a single \acrshort{sram}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{cache_org}
+  \caption{Organization of the data cache.}
+  \label{fig:cacheorg}
+\end{figure}
+
+The metadata of each line consists of the address tag, a valid bit V, and in the data cache a dirty bit D.
+The valid bit marks that the way holds a line loaded from the HyperRAM.
+After reset, all valid bits are cleared, so the cache starts empty.
+The dirty bit marks that the line was modified in the cache and differs from the HyperRAM.
+The metadata is stored in flip-flops, so a lookup can compare the tags of both ways in the same cycle.
+If a valid way matches, the cache reads the requested record from the \acrshort{sram} and returns the selected word with its tag and \acrshort{ecc} bits.
+
+On a miss, the requested line has to be loaded into its set.
+If one of the two ways is still empty, the line is loaded into this way.
+If both ways are valid, one of the two lines has to be replaced.
+The cache then replaces the line that was loaded earlier.
+For this, each set keeps a one-bit replacement pointer, which points to the other way after every refill.
+In the data cache, a dirty line is written back to the HyperRAM before it is replaced (\cref{sec:dcache}).
+
+The metadata flip-flops take a large part of the cache area.
+Each set therefore has its own clock gate, which only passes the clock while the set index of the current request selects this set.
+The registers of all other sets receive no clock, so they need no multiplexer that holds their value.
+
+The \acrshort{sram} has to store \SI{80}{\bit} records, but the available macros are 32, 48, or \SI{64}{\bit} wide.
+At elaboration time, the \acrshort{sram} wrapper therefore chooses the mapping with the smallest macro area.
+For the 1024 records of the instruction cache, it stores the lower \SI{64}{\bit} of each record in a $1024\times64$ macro and packs the upper \SI{16}{\bit} of two records into one word of a $512\times32$ macro.
+For the 256 records of the data cache, it splits each record into \SI{48}{\bit} and \SI{32}{\bit}, which are stored in two $256\times48$ macros.
+\Cref{tab:caches} summarizes the configuration of both caches.
 
 \begin{table}[htb]
   \centering
@@ -261,60 +313,198 @@ This remapping only changes the selected output after the address decoding and a
     Ways & 2 & 2 \\
     Sets & 64 & 16 \\
     Line size & \SI{64}{\byte} & \SI{64}{\byte} \\
+    Metadata per line & tag, V & tag, V, D \\
     Write policy & read-only & write-back, write-allocate \\
-    Payload \acrshort{sram} & $1024\times64$ and $512\times32$ & $2\times(256\times48)$ \\
+    \acrshort{sram} macros & $1024\times64$ and $512\times32$ & $2\times(256\times48)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The instruction cache replaces the internal instruction cache of Ibex, which stays disabled.
-It is read-only and therefore needs neither dirty bits nor write-back.
-On a hit, it reads the requested word from the \acrshort{sram} and answers two cycles after accepting the request.
-On a miss, it requests the complete line, writes the incoming records into the selected way, installs the address tag and replays the request.
-Both caches prefer an invalid way and otherwise replace the ways of a set in round-robin order.
+\subsection{Instruction Cache}
+\label{sec:icache}
+
+The instruction cache replaces the internal instruction cache of Ibex.
+It only serves instruction fetches and never modifies its content, so it needs neither dirty bits nor a write-back path.
+Evicting a line simply discards a copy of data that is still in the HyperRAM.
+The cache handles one request at a time.
+On a hit, it answers two cycles after it has accepted the request, one cycle for the lookup and one for the \acrshort{sram} read.
+On a miss, it sends a read command for the whole line to the memory arbiter and writes the eight incoming records into the selected way.
+Once the line is complete, it installs the address tag, sets the valid bit, and repeats the lookup, which now hits.
+Programs are loaded before the core starts and are not modified afterwards (\cref{sec:init}), so the instruction cache needs no invalidation.
+
+\subsection{Data Cache}
+\label{sec:dcache}
 
 The data cache uses write-back with write-allocate.
+A store only updates the line in the cache and marks it dirty, and the HyperRAM is updated when the line is evicted.
 A store miss first refills the line and then completes the store as a hit.
-A capability store arrives as two 32-bit transfers, which the cache collects into one record before it writes the \acrshort{sram}.
-When a dirty line is evicted, a small \acrshort{fifo} buffers the records read from the \acrshort{sram} while they are written back.
-The address tags and the valid and dirty bits of both caches are stored in flip-flops.
-To save area, these registers are clock-gated per set and only receive a clock when their set changes.
+Like the instruction cache, the data cache handles one request at a time.
 
-Both caches use \acrshort{sram} macros for their payload, and the record width of \SI{80}{\bit} is mapped onto the available macro widths.
-A shared arbiter connects the data cache, the instruction cache, the \acrshort{jtag} adapter and the initialization unit to the HyperBus controller.
-It grants one port at a time in round-robin order and keeps it for a complete line transfer.
-It translates the logical addresses of the caches into the physical addresses of the packed records and issues one burst per cache line.
+Stores come in three kinds.
+A full 32-bit store overwrites one word of a record together with its tag and the \acrshort{ecc} bits that the core has computed.
+A capability store arrives as two consecutive 32-bit stores, which the cache recognizes by \texttt{is\_cap\_access}.
+It keeps the first word in a buffer and writes both words as one record when the second word arrives, so the \acrshort{sram} never holds half of a new capability.
+A byte or halfword store changes only part of a word.
+The cache reads the old word, merges the new bytes, and updates the \acrshort{ecc} bits with \cref{eq:merge} before it writes the word back.
+Capability loads use the record in the same way.
+The first access reads the complete record from the \acrshort{sram}, so the second word is returned in the following cycle without another \acrshort{sram} access.
 
+When a miss evicts a dirty line, the cache first writes the old line back to the HyperRAM and then refills the new one.
+During the write-back, it reads one record per cycle from the \acrshort{sram} into a FIFO with two entries, which passes the records on to the memory arbiter.
+The FIFO lets the cache read ahead while the arbiter is still busy with an earlier record.
+
+\subsection{Memory Arbiter}
+\label{sec:arbiter}
+
+The two caches, the \acrshort{jtag} adapter, and the initialization unit share the HyperRAM through the memory arbiter.
+Each of them requests whole bursts, such as the refill or the write-back of a line, instead of single words.
+The arbiter selects one requester in round-robin order and keeps it as the owner until its burst has finished, so bursts of different requesters never interleave.
+The arbiter only releases the owner after the HyperBus controller has confirmed a write burst or delivered the last word of a read burst.
+
+The caches use the addresses of the core, which count only data bytes.
+In the HyperRAM, however, every \SI{8}{\byte} of data are stored together with their two tags and 14 \acrshort{ecc} bits as one record of \SI{10}{\byte} (\cref{sec:record}).
+A line therefore occupies more space in the HyperRAM than in the address space of the core, and it lies at a different address.
+\Cref{fig:addrmap} shows this for the first three lines.
+In the address space of the core, at the top, every line covers \SI{64}{\byte}, so the lines start at \texttt{0x8000\_0000}, \texttt{0x8000\_0040}, and \texttt{0x8000\_0080}.
+In the HyperRAM, at the bottom, the eight records of a line occupy \SI{80}{\byte}, so the same lines start at \texttt{0x8000\_0000}, \texttt{0x8000\_0050}, and \texttt{0x8000\_00A0}.
+Line~1, which is highlighted in both views, thus starts \SI{16}{\byte} later in the HyperRAM, and every following line moves by another \SI{16}{\byte}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{address_map}
+  \caption{Translation of line addresses by the memory arbiter.}
+  \label{fig:addrmap}
+\end{figure}
+
+The memory arbiter performs this translation for every burst, as shown in the middle of the figure.
+It receives the logical address of a line from a cache and computes the physical address at which the records of the line start.
+Every \SI{8}{\byte} that lie before the line in the address space of the core become a record of \SI{10}{\byte} in the HyperRAM.
+The arbiter therefore stretches the distance of the line from the start of the HyperRAM by a factor of 10/8.
+For line~1, the \SI{64}{\byte} of line~0 before it become \SI{80}{\byte}, which gives the physical address \texttt{0x8000\_0050}.
+
+A line of \SI{64}{\byte} consists of eight records of \SI{10}{\byte}, and the HyperBus controller transfers words of \SI{4}{\byte}.
+The arbiter therefore transfers a line as one burst of 20 words,
+\[
+  8 \times \SI{10}{\byte} = \SI{80}{\byte} = 20 \times \SI{4}{\byte}.
+\]
+Since \SI{10}{\byte} is not a multiple of \SI{4}{\byte}, the records do not align with the words.
+As \cref{fig:record} shows, the first record of a pair fills two words and half of the third, and the second record starts in the middle of this word.
+The arbiter converts between the two formats with a buffer of \SI{12}{\byte}, which passes the bytes on in the order in which they arrive.
+On a write burst, the cache delivers whole records, and the arbiter sends the oldest \SI{4}{\byte} of the buffer as a word whenever they are available.
+On a read burst, the HyperBus controller delivers words, and the arbiter passes the oldest \SI{10}{\byte} to the cache as soon as a complete record has arrived.
 \section{Initialization and Program Loading}
 \label{sec:init}
 
-After power-up, the content of the HyperRAM is undefined.
-Random tag bits would form valid capabilities, and random \acrshort{ecc} bits would raise integrity errors on the first read of uninitialized memory.
-An initialization unit therefore writes zero records with valid \acrshort{ecc} bits and cleared tags to the first \SI{4}{\mebi\byte} of the HyperRAM after reset.
-It writes in bursts of \SI{1}{\kibi\byte} through its own port of the arbiter and reports its progress in the SoC control registers.
+Before the core can run a program from the HyperRAM, the memory has to be initialized and the program has to be loaded.
+\Cref{fig:loading} shows the paths that are involved in these two steps.
+The initialization unit clears the HyperRAM (blue), the debug module then writes the program into it (purple), and the instruction cache finally fetches the program from there (red).
 
-Programs are loaded over \acrshort{jtag} through the system bus of the debug module.
-With a write-back data cache, the loaded code could remain in dirty data cache lines, while the instruction cache refills from the HyperRAM and fetches stale instructions.
-The \acrshort{jtag} adapter therefore gives the debug module an uncached path to the HyperRAM.
-It converts 32-bit \acrshort{obi} accesses into records with \acrshort{ecc} bits and tag zero, collects partial writes into complete records, and acknowledges writes before they reach the memory.
-A final read acts as a barrier that ensures that all writes have completed before the core starts.
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{program_loading}
+  \caption{Initialization (blue), program loading (purple), and instruction fetch (red).}
+  \label{fig:loading}
+\end{figure}
+
+\subsection{Memory Initialization}
+\label{sec:meminit}
+
+After power-up, the content of the HyperRAM is undefined.
+Random tag bits would form valid capabilities, which would break the guarantee that a capability can only be derived from an existing one.
+Random \acrshort{ecc} bits would raise integrity errors on the first read of memory that has not been written yet.
+They would also break the \acrshort{ecc} update of partial stores in the data cache (\cref{sec:ecc}), which assumes that the old word is a valid code word.
+
+The initialization unit at the bottom of \cref{fig:loading} therefore clears the memory before it is used.
+As soon as the HyperBus controller is configured after reset, it writes zero records to the first \SI{4}{\mebi\byte} of the HyperRAM.
+Each record holds zero data, cleared tags, and the matching \acrshort{ecc} bits.
+Since the code of Ibex is inverted, these \acrshort{ecc} bits are not zero.
+The unit is the fourth input of the memory arbiter and writes in bursts of \SI{1}{\kibi\byte}, so it shares the HyperRAM in the same way as the caches.
+It reports whether it is busy, done, or has failed in the register \texttt{HYPERRAM\_INIT} of the SoC control block.
+
+\subsection{Program Loading}
+\label{sec:loading}
+
+Once the initialization is done, the program is loaded.
+As in Croc, programs are loaded over \acrshort{jtag} through the system bus of the debug module, and the loader polls \texttt{HYPERRAM\_INIT} over \acrshort{jtag} before it starts.
+The program cannot be written through the instruction cache, because it is read-only and has no write path.
+The only cache that accepts writes is the data cache, but loading through it causes two problems.
+Since the data cache uses write-back, the code could remain in dirty lines of the data cache.
+The instruction cache, however, refills its lines from the HyperRAM and would then fetch old instructions.
+In addition, the code would occupy lines of the small data cache, although the core never accesses it as data.
+
+We therefore give the debug module its own path to the HyperRAM, which is drawn in purple in \cref{fig:loading}.
+The crossbar sends its HyperRAM requests to the \acrshort{jtag} adapter (\cref{sec:caches}), which writes them through the memory arbiter directly into the HyperRAM and bypasses the data cache.
+The instruction cache later fetches the code along the red path from the HyperRAM, where it already is.
+
+The debug module writes the program word by word.
+The adapter collects these words in a write buffer of four words, which covers two records, and writes the buffer as one burst when it is full or when a write to another part of the memory arrives.
+Every word receives tag zero and freshly computed \acrshort{ecc} bits, so a loaded program never contains a valid capability.
+For a byte or halfword write, the adapter first reads the old word from the HyperRAM and merges the new bytes into it.
+To keep loading fast, the adapter acknowledges a write as soon as the word is in its buffer, before it reaches the HyperRAM.
+When the loader has received the acknowledgment of its last write, up to three words can therefore still be waiting in the buffer.
+After the last write, the loader reads back the last loaded word.
+The adapter answers a read only after it has written all buffered words to the HyperRAM and the HyperBus controller has confirmed the write.
+The answer to this read therefore confirms that the whole program is in the HyperRAM, and only then does the loader start the core.
 
 \section{HyperBus Interface}
 \label{sec:hyperbus}
 
-The HyperRAM is connected through the synchronous HyperBus controller of the PULP platform with two \acrshortpl{phy}.
-Each \acrshort{phy} drives an \SI{8}{\bit} \acrshort{ddr} interface, so both together transfer \SI{4}{\byte} per clock cycle, one complete \SI{32}{\bit} HyperBus word.
-During the integration, refills turned out to take twice as long as write-backs.
-The read adapter of the controller spent one idle cycle after every word, even though two \acrshortpl{phy} deliver a complete word per cycle.
-A fix that emits the next word directly when it is already complete reduced the cycle count of a cache benchmark by \SI{18}{\percent} in the median over all cache configurations.
-The controller generates the HyperBus clock with a delay line that shifts it by a quarter period relative to the data, and a second delay line shifts the received read strobe into the middle of the data window.
+The HyperRAM is connected through the synchronous HyperBus controller of the PULP platform~\cite{PulpHyperbus}.
+\Cref{fig:hyperbus} shows how we integrate it.
+The controller consists of a midend, which provides the host interface, and a backend with the \acrshortpl{phy} that drive the HyperBus.
+The memory arbiter is connected directly to the host interface of the midend.
+For every burst, the arbiter sends one command with the address and the length, followed by the data as 32-bit words.
+The write adapter of the midend splits each word into the parts for the \acrshortpl{phy}, and the read adapter assembles the incoming data into words again.
+A write buffer of \SI{64}{\byte} decouples the arbiter from the timing of the HyperBus.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{hyperbus}
+  \caption{Integration of the HyperBus controller with two \acrshortpl{phy}.}
+  \label{fig:hyperbus}
+\end{figure}
+
+The backend contains two \acrshortpl{phy}, and each of them drives its own HyperRAM device over an 8-bit \acrshort{ddr} interface.
+Both \acrshortpl{phy} execute every burst together, and each of them transfers one half of every word.
+Since a \acrshort{ddr} interface transfers two bytes per clock cycle, the two \acrshortpl{phy} together transfer one complete 32-bit word per cycle.
+The two devices therefore behave like a single memory with a 16-bit interface.
+
+The configuration of the controller, such as the latency and the timing of the HyperRAM devices, remains accessible over \acrshort{obi}.
+Before a new configuration is applied, the controller raises the signal \texttt{drain}.
+The arbiter then accepts no new bursts, and the controller applies the configuration only once the arbiter reports that it is idle, so a running burst is never interrupted.
+
+During the integration, we found that refills took twice as long as write-backs.
+With two \acrshortpl{phy}, the data from the backend already forms a complete 32-bit word in every cycle.
+The read adapter, however, still spent an extra cycle collecting data after each word and therefore delivered a word only every second cycle.
+We changed the read adapter so that it emits the next word directly when it is already complete.
+Reads now reach the same rate of one word per cycle as writes.
+The effect of this change on the performance is evaluated in \cref{ch:results}.
 
 \section{FPGA Prototype}
 \label{sec:fpga}
 
-The system was brought up on a Genesys~2 board with a Kintex-7 \acrshort{fpga} and an \acrshort{fmc} board of the PULP platform with four HyperRAM devices, connected as two channels with two chip selects each.
-It runs at \SI{20}{\mega\hertz}.
-The devices on this board require an initial latency of 7 clock cycles instead of the 6 used in simulation.
-To keep the chip select active for less than the maximum of about \SI{4}{\micro\second}, the initialization bursts are reduced to \SI{128}{\byte} on the \acrshort{fpga}.
-Programs are loaded over \acrshort{jtag} with OpenOCD through the \acrshort{jtag} adapter and communicate over the \acrshort{uart}.
-The cache benchmark produces the same checksum as in simulation and needs \SI{4.2}{\percent} more cycles, most likely because of the higher HyperRAM latency.
+We brought up the system on a Genesys~2 board with a Kintex-7 \acrshort{fpga}, which is shown in \cref{fig:fpga}.
+The HyperRAM sits on an \acrshort{fmc} board of the PULP platform with four devices of \SI{512}{\mega\bit} each.
+They are connected as two channels with two devices each, and every channel is driven by one \acrshort{phy} of the HyperBus controller.
+The system runs at \SI{20}{\mega\hertz}.
+Programs are loaded over \acrshort{jtag} with OpenOCD through the debug module, and the output of a program is read over the \acrshort{uart}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\linewidth]{fpga_board}
+  \caption{FPGA prototype on a Genesys~2 board with the HyperRAM \acrshort{fmc} board of the PULP platform.}
+  \label{fig:fpga}
+\end{figure}
+
+Compared to the simulation, the bring-up needed three changes.
+First, the devices on this board need a longer initial latency.
+After every command, a HyperRAM waits a fixed number of clock cycles before it transfers data, because it first has to open the requested row of its internal DRAM.
+The HyperBus controller has to use the same latency as the devices.
+The devices on this board need seven cycles instead of the six of the simulation model, so the OpenOCD script configures the controller for seven cycles before a program is loaded.
+Second, a HyperRAM device may keep its chip select active for at most about \SI{4}{\micro\second}.
+At \SI{20}{\mega\hertz}, a burst of \SI{1}{\kibi\byte} of the initialization unit takes \SI{16}{\micro\second}, so we reduced the initialization bursts to \SI{128}{\byte} on the \acrshort{fpga}.
+Such long bursts only occur during the initialization, before the program is loaded, while all other bursts transfer at most one cache line.
+Third, the metadata registers of the caches do not use clock gates on the \acrshort{fpga}.
+Instead, the registers of each set use the regular clock with an enable that is active while the set index selects this set.
+Clock gates built from logic would create additional clocks, which \acrshort{fpga} tools handle poorly, whereas the flip-flops of an \acrshort{fpga} already provide clock enables.
+The caches behave the same in both versions.

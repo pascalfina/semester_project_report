@@ -1,48 +1,181 @@
-\chapter{Results}
+\chapter{Evaluation}
 \label{ch:results}
 
-% Moved from the Design and Implementation chapter, to be used in the methodology section:
-% \section{Reference Memory Systems}
-% \label{sec:reference}
-%
-% To quantify the cost of moving memory off chip, two reference memory systems were built before the final design.
-% The first keeps the two \SI{64}{\kibi\byte} \acrshort{sram} banks of Croc and adds a tag memory with one tag bit per 32-bit word, which is \SI{4}{\kibi\byte} of tag state in total.
-% It answers every access after one cycle and serves as the best case for performance.
-% The second replaces the \acrshort{sram} banks with an uncached HyperRAM that stores both data and tags.
-% Every access then pays the full HyperBus latency, which makes it the worst case.
-% The final system with caches lies between these two and is compared against both in \cref{ch:results}.
+% Moved from the FPGA section: the cache benchmark produces the same checksum 0xc37b1338 on the FPGA
+% as in simulation and needs 4.2 % more cycles (7.63 M vs 7.32 M, default data cache 2w/256s/16b),
+% probably because of the initial latency of 7 instead of 6.
 
+% Moved from the HyperBus section: the read adapter fix reduced the cycles of the cache benchmark
+% by 18 % in the median over all 45 data cache configurations (4.9 % to 35.3 %), see croc/doku.md.
 
-In this chapter, you want to show that your implementation meets the objectives.
-Start by briefly describing the type of results you have collected and how these results relate to the objectives.
+\section{Methodology}
+\label{sec:methodology}
 
-\section{Evaluation setup}
+In this chapter, we evaluate CHERIoT-Croc with respect to functional behavior, performance, area, and timing.
+First, we use RTL simulations and software tests to verify that the system executes correctly from the HyperRAM.
+Second, we run a cache benchmark on CHERIoT-RTOS to measure the cycles of 45 data cache configurations and of two reference memory systems in RTL simulation with Verilator, and we repeat the measurement for the selected configuration on the FPGA prototype.
+Third, we synthesize every data cache configuration with Yosys, using the EZ130 standard cells and the IHP \acrshort{sram} macros, to obtain its area.
+Finally, we use the physical implementation of the chip to evaluate its area and timing.
 
-Precisely describe your measurement/evaluation setup in a top-down manner.
-For example:
+\section{Functional Behavior}
+\label{sec:functional}
+
+% TODO: tests, CHERIoT-RTOS, ECC monitor, Ibex branch regression with 40 scenarios.
+
+\section{Performance}
+\label{sec:performance}
+
+To evaluate the memory system, we use a cache benchmark that runs as a compartment on CHERIoT-RTOS.
+It works on a \SI{256}{\kibi\byte} region in the HyperRAM, which is larger than every data cache in the sweep.
+The benchmark reads the cycle counter before and after each of its eight phases and prints the cycles per phase together with a checksum over the read data.
+The phases cover the access patterns of typical embedded software:
 \begin{itemize}
-  \item If you used a development platform, which one and how was it configured?
-  \item Which tools did you use?
-  \item What input data set / program / signals / \ldots{} did you use?
-    If your data set is very large, you should fully define and describe it in an appendix chapter and refer to that definition here using simple labels.
-  \item If your implementation is configurable, which configuration(s) did you evaluate?
+  \item \texttt{init} writes every word of the region once in ascending order.
+  \item \texttt{stream} reads every word of the region in ascending order and sums them up.
+  \item \texttt{copy} copies the first half of the region into the second half.
+  \item \texttt{stride} performs 4096 read-modify-write accesses for each stride of 4, 16, 64, and 256 words.
+  \item \texttt{random} performs 4096 read-modify-write accesses to pseudo-random words within working sets of 4, 16, 64, and \SI{256}{\kibi\byte}.
+  \item \texttt{chase} links 4096 nodes with a spacing of \SI{32}{\byte} in pseudo-random order and follows the list for 8192 steps.
+  \item \texttt{capabilities} does the same with 4096 capabilities, so that every step loads a tagged 64-bit capability.
+  \item \texttt{code} calls eight unrolled functions in changing order over eight rounds, which mainly loads the instruction cache.
 \end{itemize}
 
-The information given here (with references to external work) should be sufficient to reproduce the setup you used for your measurements.
+We sweep the data cache over 45 configurations with two ways, 2 to 1024 sets, and lines of 16 to \SI{1024}{\byte}, which gives capacities from 2 to \SI{128}{\kibi\byte}.
+The sweep contains every combination whose \acrshort{sram} holds a multiple of 256 records and at most 16384 records.
+Capacities and line sizes count only the data bytes, without ECC bits and tags.
+For each configuration, we run the benchmark in an RTL simulation of the complete SoC with Verilator and synthesize the data cache alone to obtain its area.
+The instruction cache is the same in all runs.
 
-\section{Other sections}
+We compare the results with two reference memory systems that run the same benchmark:
+\begin{itemize}
+  \item The best case keeps all memory on chip.
+    It replaces the HyperRAM with two \SI{256}{\kibi\byte} \acrshort{sram} banks and stores one tag bit per 32-bit word next to them.
+    Every access completes after one cycle.
+  \item The worst case keeps the HyperRAM but removes both caches.
+    Its tags lie in a \SI{128}{\kibi\byte} on-chip tag \acrshort{sram}, with one bit per 32-bit word of the \SI{4}{\mebi\byte} HyperRAM.
+    Every access pays the full HyperBus latency.
+\end{itemize}
 
-Structure the rest of this chapter into sections.
-For example, each section could discuss a different figure of merit or a different part of your implementation.
-As usual, discuss structure and content in advance with your advisors.
+\subsection{Cycles per Configuration}
+\label{sec:eval_cycles}
 
-\section{Comparison to related work}
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{eval_phases}
+  \caption{Cycles per benchmark phase for every data cache configuration, with the selected one shaded.}
+  \label{fig:phases}
+\end{figure}
 
-Compare your results to those achieved by others working on similar problems.
-This can be done in a separate section or directly in the sections above.
+\Cref{fig:phases} shows the cycles per phase for all configurations, grouped by capacity.
+Within each group, the number of sets doubles from left to right while the line size halves.
+In every group, the total first drops and then rises again.
 
-\section{Current limitations}
+Long lines with few sets favor the sequential phases.
+At \SI{2}{\kibi\byte}, the configuration with 2 sets and \SI{512}{\byte} lines needs only \num{0.91} million cycles for \texttt{init}, because one burst fills \SI{512}{\byte} at once.
+The same configuration needs \num{5.34} million cycles for \texttt{random}.
+Its two sets hold only four lines, so almost every access replaces a whole line of which only one word is used.
 
-Demonstrating that your implementation meets the objectives is usually done by showing a lower bound on a given figure of merit.
-Conversely, you should also illuminate the limitations of your implementation by showing upper bounds on these (or other appropriate) figures of merit.
-Critically examining your ideas and their implementation trying to find their limits is also part of your work!
+Short lines with many sets show the opposite behavior.
+With 64 sets and \SI{16}{\byte} lines, \texttt{random} drops to \num{1.10} million cycles, but \texttt{init} rises to \num{1.69} million cycles.
+Every \SI{16}{\byte} line needs its own burst and pays the full HyperBus latency.
+
+A larger capacity mainly helps the irregular phases.
+\texttt{init}, \texttt{stream}, and \texttt{copy} touch the whole \SI{256}{\kibi\byte} region, which fits into none of the caches, so their cycles hardly change with capacity.
+\texttt{random}, \texttt{chase}, and \texttt{capabilities} shrink as more of their working set fits into the cache.
+The \texttt{code} phase stays at about \num{0.07} million cycles in all configurations, since it runs from the instruction cache.
+
+\subsection{Area per Configuration}
+\label{sec:eval_area}
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{eval_area}
+  \caption{Area of every data cache configuration, split into \acrshort{sram} macros and standard cells.}
+  \label{fig:area}
+\end{figure}
+
+\Cref{fig:area} shows the synthesized area of the data cache.
+The \acrshort{sram} area depends only on the capacity, because the records of all lines fill the same macros.
+All \SI{2}{\kibi\byte} configurations need \SI{0.144}{\milli\meter\squared} of \acrshort{sram}.
+The standard cell area grows with the number of sets, since the metadata of every set lies in flip-flops.
+At \SI{2}{\kibi\byte}, it rises from \SI{0.032}{\milli\meter\squared} with 2 sets to \SI{0.179}{\milli\meter\squared} with 64 sets.
+At \SI{128}{\kibi\byte} with 1024 sets, the standard cells take \SI{1.82}{\milli\meter\squared}.
+Configurations with many short lines therefore pay twice, with more cycles in the sequential phases and with more area.
+
+\subsection{Selected Configuration}
+\label{sec:eval_selected}
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{eval_pareto}
+  \caption{Total cycles over on-chip memory area for the data cache sweep and the two reference systems.}
+  \label{fig:pareto}
+\end{figure}
+
+\Cref{fig:pareto} plots the total cycles over the on-chip memory area.
+For the sweep, the area is that of the synthesized data cache.
+The instruction cache is the same in all configurations and is not included.
+For the reference systems, the area is that of the \acrshort{sram} they need, counted in IHP macros of \SI{16}{\kibi\byte} with \SI{0.49}{\milli\meter\squared} each.
+The best case needs 33 of them for its \SI{512}{\kibi\byte} of data and \SI{16}{\kibi\byte} of tags, which gives \SI{16.22}{\milli\meter\squared}.
+The worst case needs eight of them for its \SI{128}{\kibi\byte} of tags, which gives \SI{3.93}{\milli\meter\squared}.
+Their control logic is small compared with this and is not included.
+
+We select the configuration in two steps.
+First, we choose the line size.
+From 4 to \SI{128}{\kibi\byte}, \SI{64}{\byte} lines give the fewest cycles.
+At \SI{2}{\kibi\byte}, \SI{32}{\byte} lines are \SI{0.3}{\percent} faster with \num{6.83} instead of \num{6.85} million cycles.
+However, they need \SI{20}{\percent} more area, \SI{0.250}{\milli\meter\squared} instead of \SI{0.209}{\milli\meter\squared}, because twice as many sets need twice as much metadata.
+We therefore use \SI{64}{\byte} lines.
+
+Second, we choose the capacity.
+Doubling it to \SI{4}{\kibi\byte} reduces the cycles by only \SI{3.9}{\percent} to \num{6.58} million, while the area grows by \SI{54}{\percent} to \SI{0.322}{\milli\meter\squared}.
+Even the best \SI{128}{\kibi\byte} configuration saves only \SI{28}{\percent} of the cycles with \num{4.92} million, for 32 times the area with \SI{6.74}{\milli\meter\squared}.
+The selected configuration with \SI{2}{\kibi\byte}, 16 sets, and \SI{64}{\byte} lines lies at the knee of the Pareto front, where more area brings little performance.
+
+\subsection{Comparison with the Reference Systems}
+\label{sec:eval_bounds}
+
+\begin{table}[tb]
+  \centering
+  \caption{Cycles per phase in thousands and on-chip memory area of the selected configuration and the reference systems.}
+  \label{tab:bounds}
+  \begin{tabular}{lrrr}
+    \toprule
+    Phase & Best case & This work & Worst case \\
+    \midrule
+    \texttt{init}         & \num{721}  & \num{1086} & \num{17040} \\
+    \texttt{stream}       & \num{655}  & \num{858}  & \num{17302} \\
+    \texttt{copy}         & \num{393}  & \num{675}  & \num{11764} \\
+    \texttt{stride}       & \num{229}  & \num{1427} & \num{5342}  \\
+    \texttt{random}       & \num{279}  & \num{1511} & \num{7505}  \\
+    \texttt{chase}        & \num{107}  & \num{689}  & \num{3093}  \\
+    \texttt{capabilities} & \num{111}  & \num{532}  & \num{3482}  \\
+    \texttt{code}         & \num{56}   & \num{70}   & \num{1298}  \\
+    \midrule
+    Total                 & \num{2550} & \num{6847} & \num{66826} \\
+    \midrule
+    Area (\si{\milli\meter\squared}) & \num{16.22} & \num{0.21} & \num{3.93} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:bounds} compares the selected configuration with the two reference systems.
+In total, it needs \num{2.7} times the cycles of the best case and \num{9.8} times fewer cycles than the worst case.
+The sequential phases and the \texttt{code} phase come closest to the best case.
+\texttt{init}, \texttt{stream}, and \texttt{copy} need \num{1.3} to \num{1.7} times its cycles, and \texttt{code} needs \num{1.25} times its cycles.
+Here, one line fill serves sixteen consecutive words, and the instruction cache keeps the code on chip.
+The irregular phases \texttt{stride}, \texttt{random}, \texttt{chase}, and \texttt{capabilities} need \num{4.8} to \num{6.5} times the cycles of the best case, since their working sets exceed \SI{2}{\kibi\byte} and most accesses miss.
+Even there, the selected configuration is \num{3.7} to \num{6.6} times faster than the worst case.
+At the same time, it needs the least on-chip memory of the three systems, with \SI{0.21}{\milli\meter\squared} compared with \SI{3.93}{\milli\meter\squared} for the worst case and \SI{16.22}{\milli\meter\squared} for the best case.
+
+\subsection{FPGA Measurements}
+\label{sec:eval_fpga}
+
+To check the simulation results on real hardware, we run the benchmark with the selected configuration on the FPGA prototype from \cref{sec:fpga}.
+
+% TODO: table simulation vs FPGA per phase for 2w/16s/64b, after the FPGA run.
+
+\section{Physical Implementation}
+\label{sec:physical}
+
+% TODO: area (4.95 mm2) and timing (60 MHz), honest DRC status.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="810" viewBox="0 0 1080 810">
 <defs>
 <marker id="e0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
 <marker id="s0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#000000"/></marker>
@@ -44,7 +44,7 @@
 <rect x="320" y="480" width="100" height="50" fill="#A656A6" stroke="#555555" stroke-width="1.5" stroke-dasharray="6,4"/>
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="370" y="505">iDMA</tspan></text>
 <rect x="450" y="315" width="380" height="300" fill="#5B9BD5" stroke="none"/>
-<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="604">HyperRAM Memory System</tspan></text>
+<text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="456" y="586">HyperRAM</tspan><tspan x="456" y="604">Memory System</tspan></text>
 <rect x="465" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="505" y="361">I-Cache</tspan></text>
 <rect x="555" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
@@ -53,7 +53,7 @@
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="685" y="352.6">JTAG</tspan><tspan x="685" y="369.4">Adapter</tspan></text>
 <rect x="735" y="335" width="80" height="52" fill="#1F6FB4" stroke="none"/>
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="775" y="352.6">HyperRAM</tspan><tspan x="775" y="369.4">Init</tspan></text>
-<rect x="465" y="430" width="350" height="40" fill="#1F8A3B" stroke="none"/>
+<polygon points="465,430 815,430 780,470 500,470" fill="#1F8A3B" stroke="none"/>
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="450">Cache Memory Arbiter</tspan></text>
 <rect x="465" y="505" width="350" height="50" fill="#8B1D6B" stroke="none"/>
 <text fill="#FFFFFF" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="640" y="530">HyperBus Controller (2 PHYs)</tspan></text>

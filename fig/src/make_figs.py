@@ -3,6 +3,7 @@
 # figures (fig/*.svg, converted to PDF by the Makefile). After editing a diagram in draw.io,
 # export it as SVG to fig/<name>.svg instead of running this script again.
 
+import base64
 import html
 import os
 
@@ -56,6 +57,11 @@ class Diagram:
     def text(self, x, y, w, h, label, color='#000000', size=14, bold=False, align='center'):
         self.box(x, y, w, h, label, color=color, size=size, bold=bold, align=align)
 
+    def image(self, x, y, w, h, path):
+        with open(os.path.join(HERE, path), 'rb') as f:
+            data = base64.b64encode(f.read()).decode()
+        self.items.append(dict(kind='image', x=x, y=y, w=w, h=h, data=data))
+
     def edge(self, points, color=LINE, width=2, dashed=False, start=False, end=True):
         self.items.append(dict(kind='edge', points=points, color=color, width=width,
                                dashed=dashed, start=start, end=end))
@@ -65,7 +71,12 @@ class Diagram:
     def drawio(self):
         cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
         for i, it in enumerate(self.items, start=2):
-            if it['kind'] == 'box':
+            if it['kind'] == 'image':
+                cells.append(
+                    '<mxCell id="c%d" value="" style="shape=image;imageAspect=0;image=data:image/jpeg,%s;" '
+                    'vertex="1" parent="1"><mxGeometry x="%g" y="%g" width="%g" height="%g" '
+                    'as="geometry"/></mxCell>' % (i, it['data'], it['x'], it['y'], it['w'], it['h']))
+            elif it['kind'] == 'box':
                 style = ['whiteSpace=wrap', 'html=1', 'rounded=%d' % it['rounded'],
                          'fillColor=' + it['fill'], 'strokeColor=' + it['stroke'],
                          'fontColor=' + it['color'], 'fontSize=%d' % it['size'],
@@ -82,6 +93,9 @@ class Diagram:
                 if it['shape'] == 'trapezoid':
                     style += ['shape=trapezoid', 'perimeter=trapezoidPerimeter',
                               'direction=south', 'size=0.1']
+                if it['shape'] == 'mux_down':
+                    style += ['shape=trapezoid', 'perimeter=trapezoidPerimeter', 'flipV=1',
+                              'size=0.1']
                 if it['shape'] == 'and':
                     style.append('shape=delay')
                 if it['shape'] == 'dot':
@@ -90,6 +104,9 @@ class Diagram:
                     style += ['triangle', 'direction=north']
                 if it['shape'] == 'xor':
                     style.append('shape=orEllipse')
+                if it['shape'] == 'arrow_down':
+                    style += ['shape=singleArrow', 'direction=south', 'arrowWidth=0.5',
+                              'arrowSize=0.4']
                 if it['vertical']:
                     style.append('horizontal=0')
                 value = html.escape(it['label'].replace('\n', '<br>'), quote=True)
@@ -123,7 +140,8 @@ class Diagram:
     # SVG figure
 
     def svg(self):
-        out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
+        out = ['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+               'width="%d" height="%d" '
                'viewBox="0 0 %d %d">' % (self.width, self.height, self.width, self.height),
                '<defs>']
         colors = sorted({it['color'] for it in self.items if it['kind'] == 'edge'})
@@ -134,6 +152,11 @@ class Diagram:
                            'markerUnits="userSpaceOnUse"><path d="%s" fill="%s"/></marker>'
                            % (tag, n, '9' if tag == 'e' else '1', ref, c))
         out.append('</defs>')
+        for it in self.items:
+            if it['kind'] == 'image':
+                out.append('<image x="%g" y="%g" width="%g" height="%g" preserveAspectRatio="none" '
+                           'xlink:href="data:image/jpeg;base64,%s"/>'
+                           % (it['x'], it['y'], it['w'], it['h'], it['data']))
         for it in self.items:
             if it['kind'] == 'box':
                 out.append(self._svg_box(it))
@@ -168,6 +191,10 @@ class Diagram:
                 s = 0.1 * h
                 parts.append('<polygon points="%g,%g %g,%g %g,%g %g,%g" %s/>'
                              % (x, y, x + w, y + s, x + w, y + h - s, x, y + h, attrs))
+            elif it['shape'] == 'mux_down':
+                s = 0.1 * w
+                parts.append('<polygon points="%g,%g %g,%g %g,%g %g,%g" %s/>'
+                             % (x, y, x + w, y, x + w - s, y + h, x + s, y + h, attrs))
             elif it['shape'] == 'and':
                 parts.append('<path d="M%g,%g H%g A%g,%g 0 0 1 %g,%g H%g Z" %s/>'
                              % (x, y, x + w - h / 2, h / 2, h / 2, x + w - h / 2, y + h, x,
@@ -175,6 +202,11 @@ class Diagram:
             elif it['shape'] == 'triangle':
                 parts.append('<polygon points="%g,%g %g,%g %g,%g" %s/>'
                              % (x, y + h, x + w / 2, y, x + w, y + h, attrs))
+            elif it['shape'] == 'arrow_down':
+                sx, hy = w / 4, y + 0.6 * h
+                parts.append('<polygon points="%g,%g %g,%g %g,%g %g,%g %g,%g %g,%g %g,%g" %s/>'
+                             % (x + sx, y, x + w - sx, y, x + w - sx, hy, x + w, hy,
+                                x + w / 2, y + h, x, hy, x + sx, hy, attrs))
             elif it['shape'] == 'xor':
                 cx, cy, r = x + w / 2, y + h / 2, w / 2
                 parts.append('<circle cx="%g" cy="%g" r="%g" %s/>' % (cx, cy, r, attrs))
@@ -226,6 +258,17 @@ class Diagram:
             f.write(self.svg())
 
 
+def flipflop(d, x, y):
+    d.box(x, y, 50, 46, '', P_REG[0], P_REG[1])
+    d.box(x + 17, y + 37, 16, 9, '', 'none', P_REG[1], shape='triangle')
+    d.text(x + 2, y + 12, 16, 20, 'D', size=14)
+    d.text(x + 32, y + 12, 16, 20, 'Q', size=14)
+
+
+def dot(d, x, y):
+    d.box(x - 4, y - 4, 8, 8, '', '#000000', '#000000', shape='dot')
+
+
 def architecture():
     d = Diagram('cheriot_croc_arch', 1080, 810)
 
@@ -262,11 +305,11 @@ def architecture():
     d.box(320, 480, 100, 50, 'iDMA', DMA, stroke='#555555', size=18, dashed=True)
 
     # Memory system replacing the SRAM banks
-    d.box(450, 315, 380, 300, 'HyperRAM Memory System', MEM_BG, color='#FFFFFF', size=15,
-          valign='bottom')
+    d.box(450, 315, 380, 300, 'HyperRAM\nMemory System', MEM_BG, color='#FFFFFF', size=15,
+          align='left', valign='bottom')
     for k, name in enumerate(['I-Cache', 'D-Cache', 'JTAG\nAdapter', 'HyperRAM\nInit']):
         d.box(465 + 90 * k, 335, 80, 52, name, MEM, size=14)
-    d.box(465, 430, 350, 40, 'Cache Memory Arbiter', XBAR, size=17)
+    d.box(465, 430, 350, 40, 'Cache Memory Arbiter', XBAR, size=17, shape='mux_down')
     d.box(465, 505, 350, 50, 'HyperBus Controller (2 PHYs)', IO, size=17)
 
     # Off-chip memory
@@ -370,10 +413,7 @@ def tag_transport():
     d.block(20, 20, 360, 220, 'CHERIoT-Ibex', P_CORE, size=19, valign='top', align='left')
     d.box(35, 55, 205, 170, 'LSU', '#FFFFFF', P_CORE[1], color='#000000', size=18, bold=True,
           valign='top', rounded=True)
-    d.box(62, 150, 50, 46, '', P_REG[0], P_REG[1])
-    d.box(79, 187, 16, 9, '', 'none', P_REG[1], shape='triangle')
-    d.text(64, 162, 16, 20, 'D', size=14)
-    d.text(94, 162, 16, 20, 'Q', size=14)
+    flipflop(d, 62, 150)
     d.text(42, 200, 90, 18, '1st word', size=14)
     d.box(160, 135, 40, 50, '&', '#FFFFFF', '#000000', color='#000000', size=18, shape='and')
     d.edge([(240, 110), (150, 110), (150, 147), (160, 147)], width=w)
@@ -467,8 +507,195 @@ def revocation():
     d.write()
 
 
+def cache_org():
+    d = Diagram('cache_org', 880, 290)
+    w = 1.3
+
+    # Address split of the data cache
+    for x, wd, name, bits in ((60, 400, 'tag', '31:10'), (460, 100, 'set', '9:6'),
+                              (560, 100, 'record', '5:3'), (660, 60, 'word', '2'),
+                              (720, 80, 'byte', '1:0')):
+        d.text(x, 14, wd, 20, bits, size=14)
+        d.box(x, 36, wd, 40, name, '#FFFFFF', '#666666', color='#000000', size=16)
+
+    # One set with its two ways: metadata in flip-flops, line of eight records in SRAM
+    d.block(60, 130, 790, 145, 'set s', P_GRAY, size=16, valign='top', align='left')
+    line = (('record 0', 95), ('record 1', 95), ('...', 50), ('record r', 95), ('...', 50),
+            ('record 7', 95))
+    for k, name in enumerate(['way 0', 'way 1']):
+        y = 170 + 56 * k
+        d.text(75, y + 8, 60, 20, name, size=15, align='left')
+        d.box(140, y, 120, 36, 'tag', '#FFFFFF', '#666666', color='#000000', size=15)
+        d.box(260, y, 30, 36, 'V', '#FFFFFF', '#666666', color='#000000', size=15)
+        d.box(290, y, 30, 36, 'D', '#FFFFFF', '#666666', color='#000000', size=15)
+        x = 350
+        for label, wd in line:
+            fill = P_REG[0] if label == 'record r' else P_MEM[0]
+            d.box(x, y, wd, 36, label, fill, '#666666', color='#000000', size=14)
+            x += wd
+    d.edge([(510, 76), (510, 130)], width=w)
+    d.edge([(637, 76), (637, 170)], width=w)
+    d.write()
+
+
+def address_map():
+    d = Diagram('address_map', 1000, 430)
+    x0, w = 235, 1.3
+
+    def memory(y, bar_y, title, line_w, labels, label_y):
+        d.block(20, y, 960, 120, '', P_GRAY)
+        d.text(30, y + 38, 150, 44, title, size=16, bold=True, align='left')
+        for k in range(3):
+            fill = P_REG[0] if k == 1 else P_MEM[0]
+            d.box(x0 + line_w * k, bar_y, line_w, 40, 'line %d' % k, fill, '#666666',
+                  color='#000000', size=15)
+        d.text(x0 + 3 * line_w + 5, bar_y, 40, 40, '...', size=15, align='left')
+        for k, label in enumerate(labels):
+            d.text(x0 + line_w * k - 60, label_y, 120, 20, label, size=14)
+
+    memory(15, 75, 'Core Address\nSpace', 176,
+           ['0x8000_0000', '0x8000_0040', '0x8000_0080', '0x8000_00C0'], 47)
+    memory(295, 310, 'HyperRAM', 220,
+           ['0x8000_0000', '0x8000_0050', '0x8000_00A0', '0x8000_00F0'], 357)
+
+    # The arbiter translates every logical line address into its physical address
+    d.block(20, 150, 960, 130, 'Memory Arbiter', P_XBAR, size=16, align='left')
+    d.box(424, 198, 150, 36, 'logical address', '#FFFFFF', '#666666', color='#000000', size=15)
+    d.box(710, 198, 150, 36, 'physical address', '#FFFFFF', '#666666', color='#000000', size=15)
+    d.edge([(574, 216), (710, 216)], width=w)
+    gray = '#666666'
+    for k in range(4):
+        d.edge([(x0 + 176 * k, 115), (x0 + 176 * k, 172)], color=gray, width=w, dashed=True,
+               end=False)
+        d.edge([(x0 + 220 * k, 258), (x0 + 220 * k, 310)], color=gray, width=w, dashed=True)
+    d.edge([(x0, 172), (x0 + 3 * 176, 172)], color=gray, width=w, dashed=True, end=False)
+    d.edge([(499, 172), (499, 198)], color=gray, width=w, dashed=True)
+    d.edge([(785, 234), (785, 258)], color=gray, width=w, dashed=True, end=False)
+    d.edge([(x0, 258), (x0 + 3 * 220, 258)], color=gray, width=w, dashed=True, end=False)
+    for x, y in ((x0 + 176, 172), (499, 172), (x0 + 352, 172), (x0 + 220, 258), (x0 + 440, 258),
+                 (785, 258)):
+        dot(d, x, y)
+    d.write()
+
+
+def program_loading():
+    d = Diagram('program_loading', 1000, 410)
+    w = 1.3
+
+    # Managers and crossbar
+    d.block(20, 45, 170, 50, 'Debug Module', P_IO, size=16)
+    d.block(20, 185, 170, 110, 'CHERIoT-Ibex', P_CORE, size=16, valign='top')
+    d.text(30, 222, 150, 20, 'data port', size=14, align='left')
+    d.text(30, 262, 150, 20, 'instruction port', size=14, align='left')
+    d.block(240, 20, 40, 290, 'OBI Crossbar', P_XBAR, size=16)
+    d.items[-1]['vertical'] = True
+
+    # Memory system: initialization unit and loader write the HyperRAM directly
+    d.block(330, 20, 250, 110, 'JTAG Adapter', P_MEM, size=16, valign='top')
+    d.box(345, 55, 220, 26, 'write buffer, 4 words', '#FFFFFF', '#666666', color='#000000',
+          size=14)
+    d.box(345, 85, 220, 26, 'tag 0, ECC bits', P_REG[0], P_REG[1], color='#000000', size=14)
+    d.block(330, 160, 250, 60, 'D-Cache', P_MEM, size=16)
+    d.block(330, 245, 250, 60, 'I-Cache', P_MEM, size=16)
+    d.block(330, 330, 250, 60, 'HyperRAM Init', P_MEM, size=16)
+    d.box(630, 20, 44, 370, 'Memory Arbiter', P_XBAR[0], P_XBAR[1], color='#000000', size=16,
+          bold=True, shape='trapezoid', vertical=True)
+    d.block(730, 90, 250, 150, 'HyperRAM', P_GRAY, size=16, valign='top')
+    d.box(745, 125, 220, 40, 'program image', P_MEM[0], '#666666', color='#000000', size=15)
+    d.box(745, 175, 220, 50, 'zero records', '#FFFFFF', '#666666', color='#000000', size=15)
+
+    # Initialization, loading and fetch paths
+    d.edge([(580, 360), (630, 360)], MEM, width=2)
+    d.text(585, 336, 45, 20, 'init', size=14)
+    d.edge([(674, 200), (745, 200)], MEM, width=2)
+    d.edge([(190, 70), (240, 70)], IO, width=2)
+    d.edge([(280, 70), (330, 70)], IO, width=2)
+    d.edge([(580, 70), (630, 70)], IO, width=2)
+    d.edge([(674, 135), (745, 135)], IO, width=2)
+    d.text(285, 46, 45, 20, 'load', size=14)
+    d.edge([(190, 230), (240, 230)], width=w, start=True)
+    d.edge([(280, 190), (330, 190)], width=w, start=True)
+    d.edge([(580, 190), (630, 190)], width=w, start=True)
+    d.edge([(745, 155), (674, 155)], CORE, width=2)
+    d.edge([(630, 275), (580, 275)], CORE, width=2)
+    d.edge([(330, 275), (280, 275)], CORE, width=2)
+    d.edge([(240, 270), (190, 270)], CORE, width=2)
+    d.text(285, 280, 45, 20, 'fetch', size=14)
+    d.write()
+
+
+def hyperbus():
+    d = Diagram('hyperbus', 1000, 400)
+    w = 1.3
+
+    d.box(20, 40, 44, 280, 'Memory Arbiter', P_XBAR[0], P_XBAR[1], color='#000000', size=16,
+          bold=True, shape='trapezoid', vertical=True)
+
+    # Controller: midend with the host interface, backend with two PHYs in lockstep
+    d.block(110, 20, 530, 330, 'HyperBus Controller', P_IO, size=17, valign='top')
+    d.box(130, 60, 220, 150, 'Midend', '#FFFFFF', P_IO[1], color='#000000', size=16, bold=True,
+          valign='top', rounded=True)
+    for k, name in enumerate(['write adapter', 'read adapter', 'write buffer, 64 B']):
+        d.box(145, 95 + 34 * k, 190, 28, name, P_GRAY[0], '#666666', color='#000000', size=14)
+    d.box(130, 240, 220, 90, 'Configuration', '#FFFFFF', P_IO[1], color='#000000', size=16,
+          bold=True, valign='top', rounded=True)
+    d.box(145, 275, 190, 28, 'latency, timing', P_GRAY[0], '#666666', color='#000000', size=14)
+    d.box(380, 60, 240, 270, 'Backend', '#FFFFFF', P_IO[1], color='#000000', size=16, bold=True,
+          valign='top', rounded=True)
+    d.box(470, 100, 130, 70, 'PHY 0\n8-bit DDR', P_IO[0], P_IO[1], color='#000000', size=15)
+    d.box(470, 220, 130, 70, 'PHY 1\n8-bit DDR', P_IO[0], P_IO[1], color='#000000', size=15)
+
+    # Each PHY transfers one half of every 32-bit word
+    d.edge([(350, 170), (400, 170)], width=w, start=True, end=False)
+    d.edge([(400, 170), (400, 135), (470, 135)], width=w, start=False)
+    d.edge([(400, 170), (400, 255), (470, 255)], width=w)
+    dot(d, 400, 170)
+    d.text(405, 111, 65, 20, '16 bit', size=13)
+    d.text(405, 231, 65, 20, '16 bit', size=13)
+
+    # Host interface, drain handshake and configuration access
+    d.edge([(64, 100), (130, 100)], width=w)
+    d.text(66, 77, 62, 20, 'cmd', size=14)
+    d.edge([(64, 160), (130, 160)], width=w, start=True)
+    d.text(66, 137, 62, 20, 'words', size=14)
+    d.edge([(130, 262), (64, 262)], width=w)
+    d.text(66, 239, 62, 20, 'drain', size=14)
+    d.edge([(240, 385), (240, 330)], width=w)
+    d.text(250, 362, 200, 20, 'from OBI crossbar', size=14, align='left')
+
+    # Two HyperRAM devices, one per PHY
+    for y, name in ((95, 'HyperRAM 0'), (215, 'HyperRAM 1')):
+        d.block(780, y, 200, 80, name, P_GRAY, size=16)
+        d.edge([(600, y + 40), (780, y + 40)], IO, width=2, start=True)
+        d.text(640, y + 16, 140, 20, 'CK, CS, RWDS, DQ', size=13)
+    d.write()
+
+
+def fpga_board():
+    d = Diagram('fpga_board', 1000, 720)
+    scale, x0, y0 = 700 / 1380, 244, 10
+    d.image(x0, y0, 1010 * scale, 700, 'genesys2_photo.jpg')
+
+    def callout(label, tx, ty, align, targets):
+        anchor = tx + 230 if align == 'right' else tx - 8
+        for px, py in targets:
+            x, y = x0 + px * scale, y0 + py * scale
+            d.edge([(anchor, ty), (x, y)], color='#000000', width=4, end=False)
+            d.edge([(anchor, ty), (x, y)], color='#FFC000', width=2, end=False)
+            d.box(x - 6, y - 6, 12, 12, '', '#FFC000', '#000000', shape='dot')
+        d.text(tx if align == 'right' else tx, ty - 22, 230, 44, label, size=17, align=align)
+
+    callout('4 HyperRAM devices\n(4 x 512 Mbit)', 0, 70, 'right', [(570, 96), (480, 346)])
+    callout('PULP FMC board', 770, 120, 'left', [(720, 200)])
+    callout('power', 0, 590, 'right', [(80, 1150)])
+    callout('UART (USB)', 0, 660, 'right', [(300, 1265)])
+    callout('Kintex-7 FPGA\n(below the fan)', 770, 314, 'left', [(600, 600)])
+    callout('JTAG (USB)', 770, 650, 'left', [(660, 1235)])
+    d.write()
+
+
 def record():
-    d = Diagram('memory_record', 900, 300)
+    d = Diagram('memory_record', 900, 250)
     bit = 9.5
     x0, y0, h = 60, 60, 46
 
@@ -496,9 +723,7 @@ def record():
     d.text(x0 + 47.5 * bit - 60, y0 + h + 22, 120, 20, 'tag [32]', size=15)
 
     # Two records fill five 32-bit HyperBus words
-    y1 = 200
-    d.text(x0, y1 - 34, 800, 22, 'Two records (160 bit) = five 32-bit HyperBus words',
-           size=16, align='left')
+    y1 = 170
     word = 32 * bit * 0.5
     half = 40 * bit
     d.box(x0, y1, half, 40, '', P_XBAR[0])
@@ -545,13 +770,14 @@ def ecc_path():
     d.box(450, 140, 220, 50, 'SRAM: 40-bit words', '#FFFFFF', '#666666', color='#000000',
           size=16)
     d.edge([(560, 110), (560, 140)], width=w)
-    d.edge([(690, 165), (760, 165)], width=w, start=True)
+    d.edge([(670, 165), (760, 165)], width=w, start=True)
 
     # Instruction cache: removes the tag term, the instruction port has no tag
     d.block(430, 245, 260, 115, 'Instruction Cache', P_MEM, size=18, valign='top')
-    xor(545, 285, '0x43 if tag')
-    d.edge([(760, 300), (575, 300)], width=w)
-    d.edge([(545, 300), (180, 300)], width=w)
+    d.box(450, 278, 220, 44, 'SRAM: 40-bit words', '#FFFFFF', '#666666', color='#000000',
+          size=16)
+    d.edge([(760, 300), (670, 300)], width=w)
+    d.edge([(450, 300), (180, 300)], width=w)
 
     # HyperRAM stores the code words unchanged
     d.block(760, 20, 260, 340, 'HyperRAM', P_GRAY, size=18, valign='top')
@@ -571,3 +797,8 @@ if __name__ == '__main__':
     revocation()
     record()
     ecc_path()
+    cache_org()
+    address_map()
+    program_loading()
+    hyperbus()
+    fpga_board()

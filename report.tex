@@ -15,6 +15,13 @@
 
 \input{src/titlepage}
 
+% At most one float at the top and one at the bottom of a page, so figures do not stack
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+% Keep every figure inside the section and subsection that references it
+\usepackage{placeins}
+\AddToHook{cmd/subsection/before}{\FloatBarrier}
+
 % Acronyms are defined in the preamble, so they can be used before the list of acronyms
 \input{acr/main.tex}
 \input{acr/latex_and_writing.tex} % TODO: Remove this line when you no longer need the writing guidelines.
@@ -23,9 +30,6 @@
 
 \frontmatter
 
-\input{src/abstract}
-\input{src/acknowledgments}
-\input{src/authorship}
 
 \tableofcontents
 
@@ -41,6 +45,7 @@
 \input{src/appendices/specific_guidelines}  % TODO: Remove these two appendices when you no longer need
 \input{src/appendices/latex_guide}          % their guidelines.
 \input{src/appendices/task_description}
+\input{src/authorship}
 
 \backmatter
 

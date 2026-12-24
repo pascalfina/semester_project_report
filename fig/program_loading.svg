@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="410" viewBox="0 0 1000 410">
+<defs>
+<marker id="e0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="s0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#000000"/></marker>
+<marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#1F6FB4"/></marker>
+<marker id="s1" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#1F6FB4"/></marker>
+<marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#8B1D6B"/></marker>
+<marker id="s2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#8B1D6B"/></marker>
+<marker id="e3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#A93226"/></marker>
+<marker id="s3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#A93226"/></marker>
+</defs>
+<rect x="20" y="45" width="170" height="50" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="105" y="70">Debug Module</tspan></text>
+<rect x="20" y="185" width="170" height="110" fill="#F8CECC" stroke="#B85450" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="105" y="196.6">CHERIoT-Ibex</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="36" y="232">data port</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="start" dominant-baseline="central"><tspan x="36" y="272">instruction port</tspan></text>
+<rect x="240" y="20" width="40" height="290" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5" rx="7"/>
+<text transform="translate(260,165) rotate(-90)" fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="0" dy="-0">OBI Crossbar</tspan></text>
+<rect x="330" y="20" width="250" height="110" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="31.6">JTAG Adapter</tspan></text>
+<rect x="345" y="55" width="220" height="26" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="68">write buffer, 4 words</tspan></text>
+<rect x="345" y="85" width="220" height="26" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="98">tag 0, ECC bits</tspan></text>
+<rect x="330" y="160" width="250" height="60" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="190">D-Cache</tspan></text>
+<rect x="330" y="245" width="250" height="60" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="275">I-Cache</tspan></text>
+<rect x="330" y="330" width="250" height="60" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="455" y="360">HyperRAM Init</tspan></text>
+<polygon points="630,20 674,57 674,353 630,390" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text transform="translate(652,205) rotate(-90)" fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="0" dy="-0">Memory Arbiter</tspan></text>
+<rect x="730" y="90" width="250" height="150" fill="#F5F5F5" stroke="#666666" stroke-width="1.5" rx="7"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" dominant-baseline="central"><tspan x="855" y="101.6">HyperRAM</tspan></text>
+<rect x="745" y="125" width="220" height="40" fill="#DAE8FC" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="855" y="145">program image</tspan></text>
+<rect x="745" y="175" width="220" height="50" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="855" y="200">zero records</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="607.5" y="346">init</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="307.5" y="56">load</tspan></text>
+<text fill="#000000" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" dominant-baseline="central"><tspan x="307.5" y="290">fetch</tspan></text>
+<polyline points="580,360 630,360" fill="none" stroke="#1F6FB4" stroke-width="2" marker-end="url(#e1)"/>
+<polyline points="674,200 745,200" fill="none" stroke="#1F6FB4" stroke-width="2" marker-end="url(#e1)"/>
+<polyline points="190,70 240,70" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)"/>
+<polyline points="280,70 330,70" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)"/>
+<polyline points="580,70 630,70" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)"/>
+<polyline points="674,135 745,135" fill="none" stroke="#8B1D6B" stroke-width="2" marker-end="url(#e2)"/>
+<polyline points="190,230 240,230" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)" marker-start="url(#s0)"/>
+<polyline points="280,190 330,190" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)" marker-start="url(#s0)"/>
+<polyline points="580,190 630,190" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#e0)" marker-start="url(#s0)"/>
+<polyline points="745,155 674,155" fill="none" stroke="#A93226" stroke-width="2" marker-end="url(#e3)"/>
+<polyline points="630,275 580,275" fill="none" stroke="#A93226" stroke-width="2" marker-end="url(#e3)"/>
+<polyline points="330,275 280,275" fill="none" stroke="#A93226" stroke-width="2" marker-end="url(#e3)"/>
+<polyline points="240,270 190,270" fill="none" stroke="#A93226" stroke-width="2" marker-end="url(#e3)"/>
+</svg>
