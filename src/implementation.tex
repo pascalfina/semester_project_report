@@ -181,7 +181,7 @@ Every \SI{8}{\byte} of payload thus occupy \SI{10}{\byte} of memory, a storage o
 The records are stored back to back in the HyperRAM.
 The HyperBus interface transfers 32-bit words, so one record covers two and a half words, and two records fill exactly five words.
 As the lower part of \cref{fig:record} shows, one word therefore holds the end of one record and the start of the next.
-A cache line of \SI{64}{\byte} consists of eight records and is transferred as \SI{80}{\byte}, or 20 HyperBus words.
+A data cache line of \SI{64}{\byte} consists of eight records and is transferred as \SI{80}{\byte}, or 20 HyperBus words.
 Because the records are packed without gaps, every word of such a transfer is completely filled, and a whole cache line is read or written in a single burst.
 This layout therefore makes good use of the HyperBus bandwidth when cache lines are loaded.
 Apart from the tags and \acrshort{ecc} bits themselves, no bus cycles are spent on padding.
@@ -263,11 +263,11 @@ The extension only changes which output of the crossbar receives the request, so
 \subsection{Organization}
 \label{sec:cacheorg}
 
-Both caches are two-way set-associative with lines of \SI{64}{\byte} and share the same organization, which \cref{fig:cacheorg} shows for the data cache.
+Both caches are two-way set-associative and share the same organization, which \cref{fig:cacheorg} shows for the data cache.
 The number of ways is fixed at two in both caches.
 The number of sets and the line size are parameters, which we varied in the design space exploration in \cref{ch:results} to find the configurations in \cref{tab:caches}.
 The address of a request is split into the address tag, the set index, the index of the record within the line, the word within the record, and the byte.
-A line holds eight records in the format of \cref{sec:record}, so the caches keep the capability tags and \acrshort{ecc} bits together with the data.
+A line of the data cache holds eight records in the format of \cref{sec:record}, so the caches keep the capability tags and \acrshort{ecc} bits together with the data.
 The lines of both ways are stored in a single \acrshort{sram}.
 
 \begin{figure}[htb]
@@ -297,8 +297,7 @@ The registers of all other sets receive no clock, so they need no multiplexer th
 
 The \acrshort{sram} has to store \SI{80}{\bit} records, but the available macros are 32, 48, or \SI{64}{\bit} wide.
 At elaboration time, the \acrshort{sram} wrapper therefore chooses the mapping with the smallest macro area.
-For the 1024 records of the instruction cache, it stores the lower \SI{64}{\bit} of each record in a $1024\times64$ macro and packs the upper \SI{16}{\bit} of two records into one word of a $512\times32$ macro.
-For the 256 records of the data cache, it splits each record into \SI{48}{\bit} and \SI{32}{\bit}, which are stored in two $256\times48$ macros.
+For the 256 records of each cache, it splits each record into \SI{48}{\bit} and \SI{32}{\bit}, which are stored in two $256\times48$ macros.
 \Cref{tab:caches} summarizes the configuration of both caches.
 
 \begin{table}[htb]
@@ -309,13 +308,13 @@ For the 256 records of the data cache, it splits each record into \SI{48}{\bit} 
     \toprule
     & Instruction cache & Data cache \\
     \midrule
-    Capacity & \SI{8}{\kibi\byte} & \SI{2}{\kibi\byte} \\
+    Capacity & \SI{2}{\kibi\byte} & \SI{2}{\kibi\byte} \\
     Ways & 2 & 2 \\
-    Sets & 64 & 16 \\
-    Line size & \SI{64}{\byte} & \SI{64}{\byte} \\
+    Sets & 8 & 16 \\
+    Line size & \SI{128}{\byte} & \SI{64}{\byte} \\
     Metadata per line & tag, V & tag, V, D \\
     Write policy & read-only & write-back, write-allocate \\
-    \acrshort{sram} macros & $1024\times64$ and $512\times32$ & $2\times(256\times48)$ \\
+    \acrshort{sram} macros & $2\times(256\times48)$ & $2\times(256\times48)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -328,7 +327,7 @@ It only serves instruction fetches and never modifies its content, so it needs n
 Evicting a line simply discards a copy of data that is still in the HyperRAM.
 The cache handles one request at a time.
 On a hit, it answers two cycles after it has accepted the request, one cycle for the lookup and one for the \acrshort{sram} read.
-On a miss, it sends a read command for the whole line to the memory arbiter and writes the eight incoming records into the selected way.
+On a miss, it sends a read command for the whole line to the memory arbiter and writes the 16 incoming records into the selected way.
 Once the line is complete, it installs the address tag, sets the valid bit, and repeats the lookup, which now hits.
 Programs are loaded before the core starts and are not modified afterwards (\cref{sec:init}), so the instruction cache needs no invalidation.
 
@@ -364,7 +363,7 @@ The arbiter only releases the owner after the HyperBus controller has confirmed 
 The caches use the addresses of the core, which count only data bytes.
 In the HyperRAM, however, every \SI{8}{\byte} of data are stored together with their two tags and 14 \acrshort{ecc} bits as one record of \SI{10}{\byte} (\cref{sec:record}).
 A line therefore occupies more space in the HyperRAM than in the address space of the core, and it lies at a different address.
-\Cref{fig:addrmap} shows this for the first three lines.
+\Cref{fig:addrmap} shows this for the first three lines of the data cache.
 In the address space of the core, at the top, every line covers \SI{64}{\byte}, so the lines start at \texttt{0x8000\_0000}, \texttt{0x8000\_0040}, and \texttt{0x8000\_0080}.
 In the HyperRAM, at the bottom, the eight records of a line occupy \SI{80}{\byte}, so the same lines start at \texttt{0x8000\_0000}, \texttt{0x8000\_0050}, and \texttt{0x8000\_00A0}.
 Line~1, which is highlighted in both views, thus starts \SI{16}{\byte} later in the HyperRAM, and every following line moves by another \SI{16}{\byte}.
@@ -382,7 +381,7 @@ Every \SI{8}{\byte} that lie before the line in the address space of the core be
 The arbiter therefore stretches the distance of the line from the start of the HyperRAM by a factor of 10/8.
 For line~1, the \SI{64}{\byte} of line~0 before it become \SI{80}{\byte}, which gives the physical address \texttt{0x8000\_0050}.
 
-A line of \SI{64}{\byte} consists of eight records of \SI{10}{\byte}, and the HyperBus controller transfers words of \SI{4}{\byte}.
+A data cache line of \SI{64}{\byte} consists of eight records of \SI{10}{\byte}, and the HyperBus controller transfers words of \SI{4}{\byte}.
 The arbiter therefore transfers a line as one burst of 20 words,
 \[
   8 \times \SI{10}{\byte} = \SI{80}{\byte} = 20 \times \SI{4}{\byte}.

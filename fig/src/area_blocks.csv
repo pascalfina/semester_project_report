@@ -1,0 +1,13 @@
+block,kind,um2
+physical,physical,2849394.3519909615
+ibex,stdcell,331035.06239998824
+other,stdcell,184675.2768000189
+hyperbus,stdcell,160010.32320000126
+icache,stdcell,19080.83519999983
+icache,macro,141699.7888
+dcache,stdcell,48209.41439999973
+dcache,macro,141699.7888
+debug,stdcell,72799.57439999889
+revocation,stdcell,1176.9408000000033
+revocation,macro,70849.8944
+periph,stdcell,61639.804799999336

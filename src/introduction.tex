@@ -58,7 +58,7 @@ The main contributions of this project are:
   \item Support for bare-metal CHERIoT programs and a port of the CHERIoT \acrshort{rtos}.
   \item Tag transport across the \acrshort{obi} interconnect, tag clearing for bus managers without capability support, and an on-chip \acrshort{sram} for the revocation bitmap.
   \item Two reference memory systems for benchmarking, one with the tags in on-chip \acrshort{sram} and one with data and tags in an off-chip HyperRAM.
-  \item A read-only instruction cache with \SI{8}{\kibi\byte} in two ways, which replaces the internal instruction cache of Ibex and refills full \SI{64}{\byte} lines from the HyperRAM.
+  \item A read-only instruction cache with \SI{2}{\kibi\byte} in two ways, which replaces the internal instruction cache of Ibex and refills full \SI{128}{\byte} lines from the HyperRAM.
   \item A write-back, write-allocate data cache with \SI{2}{\kibi\byte} in two ways, which keeps the capability tags and \acrshort{ecc} bits next to the data in on-chip \acrshort{sram}.
   \item End-to-end \acrshort{ecc} protection, where every 32-bit word is stored with a code over the data and its capability tag in the HyperRAM and in the caches, and the core generates the code on stores and checks it on loads and instruction fetches.
   \item A design space exploration of the cache configuration for performance and area.

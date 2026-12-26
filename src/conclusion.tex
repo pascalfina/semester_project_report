@@ -1,11 +1,20 @@
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
-Draw your conclusions from the results and summarize your contributions.
-Point out aspects that need to be investigated further.
+This project presented CHERIoT-Croc, a Croc \gls{soc} with the CHERIoT-Ibex core that keeps both data and capability tags in an off-chip HyperRAM.
+Small on-chip caches store the tags and \acrshort{ecc} bits next to the data, and an on-chip revocation bitmap supports temporal memory safety.
+This avoids the large on-chip tag memory of existing CHERIoT systems, so the memory can grow with the HyperRAM instead of the die area.
 
-The conclusion can be structured inversely to the introduction:
-Summarize how the \emph{evaluation} backs the \emph{solution}, which solves the \emph{problem}.
-Describe how your contributions improve the \emph{situation} and what other (potentially newly discovered) problems have to be solved in the future.
+The evaluation shows that this memory system runs CHERIoT software efficiently at a small cost in area.
+A design space exploration over 45 configurations shows that a two-way data cache with \SI{2}{\kibi\byte} offers the best trade-off between cycles and area, since larger caches save only a few percent of the cycles.
+With this configuration, the cache benchmark needs \num{2.7} times the cycles of a system with all memory on chip and \num{9.7} times fewer cycles than the same system without caches.
+At the same time, the two caches take only \SI{0.38}{\milli\meter\squared}, about a tenth of the tag memory that the system without caches needs.
+Measurements on the \acrshort{fpga} prototype confirm the simulation within \SI{2.7}{\percent}.
 
-Be concise: the conclusion normally fits on a single page and is rarely longer than two pages.
+The physical implementation in IHP's \SI{130}{\nano\meter} technology fits the complete system into a die area of \SI{4.95}{\milli\meter\squared} and thus meets the goal of at most \SI{5}{\milli\meter\squared}.
+The design reaches a clock frequency of about \SI{60}{\mega\hertz}, and its critical path lies in Ibex rather than in the memory system.
+
+In the VLSI~2 course, we plan to bring the design to a state that is ready for tape-out.
+Above all, this requires a significantly higher clock frequency, which means optimizing the critical paths in Ibex and the timing in the backend flow.
+
+Overall, our results show that a CHERIoT-capable system with its memory and tags in an off-chip HyperRAM fits on a small open-source \gls{soc} and still runs CHERIoT software efficiently.

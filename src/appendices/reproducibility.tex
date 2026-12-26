@@ -1,0 +1,41 @@
+\chapter{Reproducibility}
+\label{app:reproducibility}
+
+To support reproducibility, all RTL sources, software, scripts, and results are available in the following repositories on GitHub.
+
+\section{Croc SoC Repository}
+
+\url{https://github.com/pascalfina/croc}
+
+This repository contains CHERIoT-Croc with its RTL sources, the software, the simulation and \acrshort{fpga} flows, and the physical implementation flow.
+The work is split into the following branches.
+\begin{itemize}
+  \item \texttt{cheriot/tag-hyperram-ez130} contains the main design with the caches, the RTL simulation, and the CHERIoT-RTOS port.
+    It also contains the cache benchmark and the design space exploration of \cref{sec:eval_config}.
+    The script \texttt{scripts/run\_cache\_eval.sh} measures the cycles of every configuration with Verilator and its area with Yosys and stores the results in \texttt{cache\_eval/}.
+  \item \texttt{cheriot/tag-hyperram-ez130-asic} contains the physical implementation of \cref{sec:physical} with Yosys and OpenROAD.
+  \item \texttt{cheriot/xilinx} contains the \acrshort{fpga} prototype for the Genesys~2 board.
+  \item \texttt{cheriot/base} and \texttt{cheriot/tag-sram} contain the best-case and the worst-case reference systems.
+\end{itemize}
+
+\section{CHERIoT-RTOS Repository}
+
+\url{https://github.com/pascalfina/cheriot-rtos}
+
+This repository contains the port of CHERIoT-RTOS to CHERIoT-Croc.
+It is included as a submodule in the Croc repository.
+
+\section{HyperBus Repository}
+
+\url{https://github.com/pascalfina/hyperbus}
+
+This repository contains the HyperBus controller with the changes for CHERIoT-Croc.
+It is included as a submodule in the Croc repository.
+The branch \texttt{asic-single-chip} configures the controller for a single HyperRAM chip and is used by the physical implementation.
+
+\section{Evaluation Data}
+
+The results of the design space exploration are stored in \texttt{cache\_eval/} on the branch \texttt{cheriot/tag-hyperram-ez130}.
+The data cache sweep in \texttt{cache\_eval/20261125\_171714} is based on commit \texttt{0464e1a}, and the instruction cache sweep in \texttt{cache\_eval/20261225\_133248} is based on commit \texttt{130ce62}.
+The results of the reference systems are stored in \texttt{cache\_eval/bounds}.
+The plots of this report are generated from these results by \texttt{fig/src/make\_plots.py} in the report repository at \url{https://github.com/pascalfina/semester_project_report}.
